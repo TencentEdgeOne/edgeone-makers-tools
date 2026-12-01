@@ -17,5 +17,10 @@ docs/
 scripts/export-clean.sh
 edgeone-makers-tools-clean/
 
+# Local Claude publication tooling
+/scripts/build-claude-package.mjs
+/scripts/build-claude-package.test.mjs
+/scripts/lib/claude-distribution.mjs
+
 # EdgeOne Makers hook signal log and state
 .edgeone/signal-log.jsonl

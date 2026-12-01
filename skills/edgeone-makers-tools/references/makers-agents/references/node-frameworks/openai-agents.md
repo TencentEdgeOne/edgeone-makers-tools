@@ -198,6 +198,7 @@ export async function onRequest(context: any) {
           const sse = toSseEvent(event);
           if (sse) yield sseEvent({ type: sse.event, ...sse.data });
         }
+        if (!signal?.aborted) yield 'data: [DONE]\n\n';
       } catch (e) {
         const err = e as Error;
         if (err.name === 'AbortError' || signal?.aborted) return;
@@ -381,7 +382,7 @@ export async function callChat(message: string) {
       'Content-Type': 'application/json',
       'makers-conversation-id': conversationId,        // ⭐ required
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: message }] }),
   });
 }
 
