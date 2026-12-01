@@ -1,8 +1,10 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { assertClaudeDocument, claudePublicationReadme, includeClaudeDocument, renderClaudeDocument } from './lib/claude-distribution.mjs';
+import { findBrokenLinks } from './lib/skill-graph.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -58,18 +60,20 @@ export function buildClaudePackage({ root = repoRoot, output } = {}) {
   if (!relativeOutput || (!relativeOutput.startsWith(`..${path.sep}`) && !path.isAbsolute(relativeOutput))) {
     throw new Error('Staging output must be outside the source tree');
   }
-  const markdown = walk(source).filter(file => path.basename(file) !== '.DS_Store');
-  if (markdown.some(file => !file.endsWith('.md'))) throw new Error('Canonical skill tree must contain only Markdown');
+  const sourceFiles = walk(source).filter(file => path.basename(file) !== '.DS_Store');
+  if (sourceFiles.some(file => !file.endsWith('.md'))) throw new Error('Canonical skill tree must contain only Markdown');
+  const markdown = sourceFiles.filter(includeClaudeDocument);
   const content = markdown.map(file => {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path.join(source, file)));
     if (text.includes('\0') || text.startsWith('#!') || /hooks\/hooks\.json|validate-write\.mjs|signal-log\.mjs|UserPromptSubmit|PreToolUse/.test(text)) {
       throw new Error(`Unsupported content or hook reference: ${file}`);
     }
-    const normalized = normalizeFrontmatter(text);
+    const normalized = renderClaudeDocument(file, normalizeFrontmatter(text));
     if (Buffer.byteLength(normalized) >= 256 * 1024) throw new Error(`Oversized Markdown: ${file}`);
     return [file, normalized];
   });
-  const expected = new Set(['.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', ...markdown.map(file => `skills/edgeone-makers-tools/${file}`)]);
+  assertClaudeDocument(claudePublicationReadme, 'README.md');
+  const expected = new Set(['.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'README.md', 'LICENSE', ...markdown.map(file => `skills/edgeone-makers-tools/${file}`)]);
   if (existsSync(output)) {
     for (const file of walk(output)) {
       if (!expected.has(file)) throw new Error(`Unexpected published file: ${file}`);
@@ -78,7 +82,7 @@ export function buildClaudePackage({ root = repoRoot, output } = {}) {
   const manifest = JSON.parse(readFileSync(path.join(root, '.claude-plugin/plugin.json'), 'utf8'));
   const publishedManifest = {
     name: manifest.name,
-    description: manifest.description,
+    description: `${manifest.description} Requires authenticated publishing and preinstalled tools.`,
     version: manifest.version,
     author: manifest.author,
     icon: './.claude-plugin/icon.png',
@@ -92,45 +96,64 @@ export function buildClaudePackage({ root = repoRoot, output } = {}) {
   writeFileSync(path.join(output, '.claude-plugin/plugin.json'), `${JSON.stringify(publishedManifest, null, 2)}\n`);
   copyFileSync(icon, path.join(output, '.claude-plugin/icon.png'));
   copyFileSync(path.join(root, 'LICENSE'), path.join(output, 'LICENSE'));
+  writeFileSync(path.join(output, 'README.md'), claudePublicationReadme);
   for (const [file, text] of content) {
     const destination = path.join(output, 'skills/edgeone-makers-tools', file);
     mkdirSync(path.dirname(destination), { recursive: true });
     writeFileSync(destination, text);
   }
+  const broken = findBrokenLinks(output);
+  if (broken.length) throw new Error(`Broken Claude publication links: ${JSON.stringify(broken)}`);
   return { output, markdownCount: markdown.length };
 }
 
-export function packClaudePlugin({ root = repoRoot, output = path.resolve(root, '../edgeone-makers-tools-claude.zip') } = {}) {
-  root = path.resolve(root);
-  output = path.resolve(output);
+export function syncClaudePublication({ root = repoRoot, output = path.resolve(root, '../edgeone-makers-tools-claude-marketplace') } = {}) {
+  root = realpathSync(root);
+  output = realpathSync(output);
   const relativeOutput = path.relative(root, output);
-  const outsideRoot = relativeOutput.startsWith(`..${path.sep}`) || path.isAbsolute(relativeOutput);
-  if (!output.endsWith('.zip') || !outsideRoot) {
-    throw new Error('Archive output must be a .zip outside the source tree');
+  if (!relativeOutput || (!relativeOutput.startsWith(`..${path.sep}`) && !path.isAbsolute(relativeOutput))) {
+    throw new Error('Publication must be outside the source tree');
   }
-  const temporary = mkdtempSync(path.join(os.tmpdir(), 'makers-claude-package-'));
-  const stagingDirectory = path.join(temporary, 'plugin');
-  let pendingArchive;
-  try {
-    const result = buildClaudePackage({ root, output: stagingDirectory });
-    mkdirSync(path.dirname(output), { recursive: true });
-    pendingArchive = mkdtempSync(path.join(path.dirname(output), '.makers-archive-'));
-    const archive = path.join(pendingArchive, 'plugin.zip');
-    try {
-      execFileSync('zip', ['-q', '-r', '-X', archive, '.'], { cwd: stagingDirectory, stdio: 'pipe' });
-    } catch (error) {
-      if (error.code === 'ENOENT') throw new Error('The zip command is required. Install zip and run package:claude again.');
-      throw error;
+  const git = args => execFileSync('git', args, { cwd: output, encoding: 'utf8' }).trim();
+  if (realpathSync(git(['rev-parse', '--show-toplevel'])) !== output || git(['branch', '--show-current']) !== 'claude-marketplace') {
+    throw new Error('Publication must be the root of a claude-marketplace worktree');
+  }
+  const allowed = new Set(['.git', '.claude-plugin', 'skills', 'README.md', 'LICENSE']);
+  for (const entry of readdirSync(output, { withFileTypes: true })) {
+    if (!allowed.has(entry.name) || entry.isSymbolicLink()) throw new Error(`Unexpected publication file: ${entry.name}`);
+  }
+  const existing = [];
+  for (const directory of ['.claude-plugin', 'skills']) {
+    if (!existsSync(path.join(output, directory))) continue;
+    for (const file of walk(path.join(output, directory))) {
+      const relative = `${directory}/${file}`;
+      if (relative !== '.claude-plugin/plugin.json' && relative !== '.claude-plugin/icon.png' && !/^skills\/edgeone-makers-tools\/.+\.md$/.test(relative)) {
+        throw new Error(`Unexpected publication file: ${relative}`);
+      }
+      existing.push(relative);
     }
-    renameSync(archive, output);
-    return { output, markdownCount: result.markdownCount, stagingDirectory };
+  }
+  const temporary = mkdtempSync(path.join(os.tmpdir(), 'makers-claude-publication-'));
+  try {
+    const staging = path.join(temporary, 'publication');
+    const result = buildClaudePackage({ root, output: staging });
+    const expected = new Set(walk(staging));
+    for (const file of expected) {
+      const destination = path.join(output, file);
+      mkdirSync(path.dirname(destination), { recursive: true });
+      copyFileSync(path.join(staging, file), destination);
+    }
+    for (const file of existing) {
+      if (!expected.has(file)) rmSync(path.join(output, file));
+    }
+    return { output, markdownCount: result.markdownCount };
   } finally {
     rmSync(temporary, { recursive: true, force: true });
-    if (pendingArchive) rmSync(pendingArchive, { recursive: true, force: true });
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = packClaudePlugin();
-  console.log(`Claude ZIP: ${result.markdownCount} Markdown files → ${result.output}`);
+  if (process.argv.length > 3) throw new Error('Usage: node scripts/build-claude-package.mjs [publication-worktree]');
+  const result = syncClaudePublication({ output: process.argv[2] });
+  console.log(`Claude publication: ${result.markdownCount} Markdown files → ${result.output}`);
 }

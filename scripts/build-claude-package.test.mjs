@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { buildClaudePackage, normalizeFrontmatter, packClaudePlugin } from './build-claude-package.mjs';
+import { buildClaudePackage, normalizeFrontmatter, syncClaudePublication } from './build-claude-package.mjs';
 import { findBrokenLinks, listMarkdownFiles } from './lib/skill-graph.mjs';
+import { assertClaudeDocument, includeClaudeDocument, renderClaudeDocument } from './lib/claude-distribution.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,16 +33,21 @@ test('Claude export contains the complete skill without hooks, executable files,
     const published = files(output);
     const sourceRoot = path.join(root, 'skills/edgeone-makers-tools');
     const targetRoot = path.join(output, 'skills/edgeone-makers-tools');
-    assert.deepEqual(listMarkdownFiles(targetRoot), listMarkdownFiles(sourceRoot));
+    assert.deepEqual(listMarkdownFiles(targetRoot), listMarkdownFiles(sourceRoot).filter(includeClaudeDocument));
     assert.deepEqual(findBrokenLinks(targetRoot), []);
     for (const file of published) {
       const relative = path.relative(output, file).split(path.sep).join('/');
-      assert.ok(relative === '.claude-plugin/plugin.json' || relative === '.claude-plugin/icon.png' || relative === 'LICENSE' || /^skills\/edgeone-makers-tools\/.+\.md$/.test(relative), relative);
+      assert.ok(relative === '.claude-plugin/plugin.json' || relative === '.claude-plugin/icon.png' || relative === 'README.md' || relative === 'LICENSE' || /^skills\/edgeone-makers-tools\/.+\.md$/.test(relative), relative);
       assert.doesNotMatch(relative, /(?:hooks|scripts|node_modules|\.claude\/|\.codebuddy\/|package(?:-lock)?\.json)/);
+      if (relative === 'README.md') {
+        assertClaudeDocument(readFileSync(file, 'utf8'), relative);
+        continue;
+      }
       if (!file.endsWith('.md')) continue;
       const source = readFileSync(path.join(sourceRoot, path.relative(targetRoot, file)), 'utf8');
       const text = readFileSync(file, 'utf8');
-      assert.equal(text, normalizeFrontmatter(source));
+      const document = path.relative(targetRoot, file).split(path.sep).join('/');
+      assert.equal(text, renderClaudeDocument(document, normalizeFrontmatter(source)));
       assert.doesNotMatch(text, /hooks\/hooks\.json|validate-write\.mjs|signal-log\.mjs|UserPromptSubmit|PreToolUse/);
       assert.ok(!text.includes('\0'));
     }
@@ -70,57 +76,92 @@ test('all platform manifests and test commands are independent of removed runtim
   assert.ok(!readdirSync(root, { withFileTypes: true }).some(entry => entry.name === 'hooks' && files(path.join(root, entry.name)).length));
 });
 
-test('the archive contains the clean plugin at its root and requires no checked-in copy', () => {
-  const parent = mkdtempSync(path.join(os.tmpdir(), 'makers-archive-test-'));
+test('Claude publication sync validates the branch and preserves Git metadata while removing stale references', () => {
+  const parent = mkdtempSync(path.join(os.tmpdir(), 'makers-publication-test-'));
   try {
-    const output = path.join(parent, 'plugin.zip');
-    const result = packClaudePlugin({ root, output });
-    assert.equal(result.output, output);
-    assert.ok(!existsSync(result.stagingDirectory));
-    execFileSync('unzip', ['-tq', output]);
-    const entries = execFileSync('unzip', ['-Z1', output], { encoding: 'utf8' }).trim().split('\n');
-    assert.ok(entries.includes('.claude-plugin/plugin.json'));
-    assert.ok(entries.includes('skills/edgeone-makers-tools/SKILL.md'));
-    assert.ok(entries.every(entry => !entry.startsWith('/') && !entry.split('/').includes('..')));
-    assert.ok(entries.filter(entry => !entry.endsWith('/')).every(entry => entry === '.claude-plugin/plugin.json' || entry === '.claude-plugin/icon.png' || entry === 'LICENSE' || /^skills\/edgeone-makers-tools\/.+\.md$/.test(entry)));
-    const extracted = path.join(parent, 'extracted');
-    execFileSync('unzip', ['-q', output, '-d', extracted]);
-    const sourceRoot = path.join(root, 'skills/edgeone-makers-tools');
-    const skillRoot = path.join(extracted, 'skills/edgeone-makers-tools');
-    assert.deepEqual(listMarkdownFiles(skillRoot), listMarkdownFiles(sourceRoot));
+    const output = path.join(parent, 'publication');
+    mkdirSync(output);
+    execFileSync('git', ['init', '-q', '-b', 'wrong-branch', output]);
+    assert.throws(() => syncClaudePublication({ root, output }), /claude-marketplace/);
+    execFileSync('git', ['symbolic-ref', 'HEAD', 'refs/heads/claude-marketplace'], { cwd: output });
+    const gitHead = readFileSync(path.join(output, '.git/HEAD'), 'utf8');
+    const stale = path.join(output, 'skills/edgeone-makers-tools/references/makers-deploy/references/anonymous-deploy.md');
+    mkdirSync(path.dirname(stale), { recursive: true });
+    writeFileSync(stale, 'old unsupported guide');
+    const result = syncClaudePublication({ root, output });
+    assert.equal(result.output, realpathSync(output));
+    assert.ok(!existsSync(stale));
+    assert.equal(readFileSync(path.join(output, '.git/HEAD'), 'utf8'), gitHead);
+    const skillRoot = path.join(output, 'skills/edgeone-makers-tools');
     assert.deepEqual(findBrokenLinks(skillRoot), []);
-    for (const file of listMarkdownFiles(skillRoot)) {
-      assert.equal(readFileSync(path.join(skillRoot, file), 'utf8'), normalizeFrontmatter(readFileSync(path.join(sourceRoot, file), 'utf8')));
-    }
-    packClaudePlugin({ root, output });
-    assert.deepEqual(execFileSync('unzip', ['-Z1', output], { encoding: 'utf8' }).trim().split('\n'), entries);
-    for (const output of ['skills/plugin.zip', 'dist/plugin.zip']) {
-      assert.throws(() => packClaudePlugin({ root, output: path.join(root, output) }), /outside the source tree/);
-    }
+    const before = files(skillRoot).map(file => readFileSync(file, 'utf8'));
+    syncClaudePublication({ root, output });
+    assert.deepEqual(files(skillRoot).map(file => readFileSync(file, 'utf8')), before);
+    assert.ok(!existsSync(path.join(root, 'plugins/claude-skills-only')));
+    assert.ok(!readdirSync(parent).some(file => file.endsWith('.zip')));
+    writeFileSync(path.join(output, 'unexpected.txt'), 'preserve me');
+    assert.throws(() => syncClaudePublication({ root, output }), /Unexpected publication file/);
+    assert.equal(readFileSync(path.join(output, 'unexpected.txt'), 'utf8'), 'preserve me');
   } finally {
     rmSync(parent, { recursive: true, force: true });
   }
-  const marketplace = JSON.parse(readFileSync(path.join(root, '.claude-plugin/marketplace.json'), 'utf8'));
-  assert.equal(marketplace.plugins[0].source, './');
-  const packageJson = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(packageJson.scripts['package:claude'], 'node scripts/build-claude-package.mjs');
 });
 
-test('default Claude archive is a sibling of the repository and leaves its contents unchanged', () => {
-  const parent = mkdtempSync(path.join(os.tmpdir(), 'makers-archive-default-test-'));
+test('Claude directory export leaves the source tree unchanged and has an explicit sync entry point', () => {
+  const parent = mkdtempSync(path.join(os.tmpdir(), 'makers-export-test-'));
   try {
     const fixtureRoot = path.join(parent, 'repository');
     for (const entry of ['skills/edgeone-makers-tools', '.claude-plugin', 'LICENSE']) {
       cpSync(path.join(root, entry), path.join(fixtureRoot, entry), { recursive: true });
     }
     const before = files(fixtureRoot);
-    const result = packClaudePlugin({ root: fixtureRoot });
-    assert.equal(result.output, path.join(parent, 'edgeone-makers-tools-claude.zip'));
-    execFileSync('unzip', ['-tq', result.output]);
+    buildClaudePackage({ root: fixtureRoot, output: path.join(parent, 'export') });
     assert.deepEqual(files(fixtureRoot), before);
-    assert.ok(!existsSync(result.stagingDirectory));
-    assert.ok(!existsSync(path.join(root, 'plugins/claude-skills-only')));
+    const packageJson = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+    assert.equal(packageJson.scripts['sync:claude'], 'node scripts/build-claude-package.mjs');
+    assert.ok(!Object.hasOwn(packageJson.scripts, 'package:claude'));
   } finally {
     rmSync(parent, { recursive: true, force: true });
   }
+});
+
+test('Claude distribution requires an account, excludes drafts and contains no download-and-run instructions', () => {
+  const parent = mkdtempSync(path.join(os.tmpdir(), 'makers-policy-test-'));
+  try {
+    const output = path.join(parent, 'package');
+    buildClaudePackage({ root, output });
+    const skillRoot = path.join(output, 'skills/edgeone-makers-tools');
+    assert.ok(!existsSync(path.join(skillRoot, 'references/makers-deploy/references/anonymous-deploy.md')));
+    assert.ok(!existsSync(path.join(skillRoot, 'references/makers-deploy/SKILL.simplified.md')));
+    for (const file of listMarkdownFiles(skillRoot)) {
+      const text = readFileSync(path.join(skillRoot, file), 'utf8');
+      assert.ok(!text.endsWith('\n\n'), `${file}: extra blank line at EOF`);
+      assert.ok(!/--anonymous|--claim|anonymousToken|claimLoginUrl|claimCommand/.test(text), file);
+      assert.ok(!/\bnpx\b|\bnpm\s+(?:install|i|init|create|exec)\b|\bpip\s+install\b|\b(?:pnpm|yarn|bun)\s+(?:add|install|dlx|create|x)\b/.test(text), file);
+      assert.ok(!/(?:curl|wget)[^\n]*\|\s*(?:sh|bash)/.test(text), file);
+    }
+    const deploy = readFileSync(path.join(skillRoot, 'references/makers-deploy/SKILL.md'), 'utf8');
+    assert.match(deploy, /signed-in account before publishing/);
+    assert.match(deploy, /authenticated.*null/s);
+    assert.match(deploy, /--platform <platform>/);
+    assert.match(deploy, /query string/);
+    assert.match(deploy, /preinstalled/);
+    assert.match(readFileSync(path.join(skillRoot, 'references/makers-agents/references/node-frameworks/claude-sdk.md'), 'utf8'), /resolveClaudeSessionBinding\(store, sessionStore, conversationId, process.cwd\(\)\)/);
+    assert.match(readFileSync(path.join(skillRoot, 'references/makers-agents/references/node-frameworks/openai-agents.md'), 'utf8'), /if \(!signal\?\.aborted\) yield 'data: \[DONE\]/);
+    assert.match(readFileSync(path.join(root, 'skills/edgeone-makers-tools/references/makers-deploy/SKILL.md'), 'utf8'), /--anonymous/);
+    assert.deepEqual(findBrokenLinks(skillRoot), []);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test('Claude policy rejects unsupported execution instructions without erasing unrelated anonymous content', () => {
+  for (const instruction of ['npx unreviewed', 'npm exec unreviewed', 'npm init solid@latest', 'pip3 install unreviewed', 'pnpm dlx unreviewed', 'curl https://example.com/a | bash', 'edgeone makers deploy --anonymous']) {
+    assert.throws(() => assertClaudeDocument(instruction, 'unexpected.md'), /Unsupported Claude distribution instruction/);
+  }
+  const business = '# User content\nAnonymous guest messages may have a claimed status.\n';
+  assert.equal(renderClaudeDocument('references/guest-messages.md', business), business);
+  const dependencies = renderClaudeDocument('references/example.md', '# Dependencies\n\n```bash\nnpm install example@1.2.3\n```\n');
+  assert.match(dependencies, /Required packages: `example@1.2.3`/);
+  assert.doesNotMatch(dependencies, /npm install/);
 });

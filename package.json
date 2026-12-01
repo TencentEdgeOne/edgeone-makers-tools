@@ -8,6 +8,6 @@
     "test": "node --test scripts/*.test.mjs scripts/lib/*.test.mjs",
     "doctor": "node scripts/doctor.mjs",
     "build": "node scripts/build.mjs",
-    "package:claude": "node scripts/build-claude-package.mjs"
+    "sync:claude": "node scripts/build-claude-package.mjs"
   }
 }
