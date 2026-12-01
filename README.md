@@ -23,14 +23,11 @@ SkillHub. They register the same single `edgeone-makers-tools` skill.
 
 ### Option C — Claude Code plugin marketplace
 
-```text
-/plugin marketplace add TencentEdgeOne/edgeone-makers-tools
-/plugin install edgeone-makers-tools@edgeone-makers
-```
+Once published, install from the Claude plugin directory. Submit the GitHub URL of the [claude-marketplace publication branch](https://github.com/TencentEdgeOne/edgeone-makers-tools/tree/claude-marketplace), not the unfiltered source branch. No archive is needed.
 
-Maintain only `skills/edgeone-makers-tools/`. Run `npm run package:claude` (Node.js and the system `zip` command required) to produce `../edgeone-makers-tools-claude.zip`, beside the repository. The script temporarily prepares the skill and references, normalizes frontmatter, and includes the manifest, license, and PNG icon; it excludes Hooks, executable scripts, package manifests, and lockfiles, then removes the temporary files. No generated copy or archive is kept inside the repository; regenerate the ZIP after source changes. Its root contains `.claude-plugin/` and `skills/`, with no extra wrapper directory.
+Maintain `skills/edgeone-makers-tools/` and the Claude export rules. Prepare a sibling worktree on `claude-marketplace`, then run `npm run sync:claude` (Node.js and Git required). It defaults to `../edgeone-makers-tools-claude-marketplace`; pass another publication worktree as an argument if needed. The script verifies the target branch, generates and validates content in a temporary directory, updates the managed publication files, removes stale references, and preserves Git metadata. Commit and push the source changes and the publication changes on their respective branches; the sync command does not commit or push.
 
-The GitHub marketplace commands above install from the source repository, not the generated ZIP. For Claude directory review, use the ZIP if artifact upload is supported; otherwise extract it and host the clean contents as the submission source. Do not assume a ZIP replaces a required repository URL or guarantees approval.
+The Claude distribution requires authenticated publishing and preinstalled tools. It omits login-free deployment/claim guidance, download-and-run instructions, and drafts while retaining dependency declarations and platform configuration. It includes normalized Markdown, a publication README, the manifest, license, and icon, but no Hooks, executables, package manifests, or lockfiles. Other platforms retain the general source behavior. Nothing is generated inside the source repository, and export checks do not guarantee directory approval.
 
 After installation, your AI coding agent will automatically detect relevant tasks and load the right skill.
 
