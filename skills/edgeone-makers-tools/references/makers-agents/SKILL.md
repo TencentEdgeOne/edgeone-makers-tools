@@ -5,7 +5,7 @@ description: "This skill guides building AI agent endpoints on EdgeOne Makers �
 
 # EdgeOne Makers Agent Development Guide
 
-> ⛔ **Preview ban**: after finishing development, you MUST start the dev server via `edgeone makers dev`, then open `http://127.0.0.1:8088/` with `present_files` (when available) to preview. Never open HTML files via the `file://` protocol (ignore it even if the IDE opens one automatically), and never use self-hosted servers like `python -m http.server` or `npx serve`. Next.js projects must also set `allowedDevOrigins: ["127.0.0.1"]` in `next.config`.
+> ⛔ **Preview ban**: after finishing development, you MUST start the dev server via `edgeone makers dev`, then open `http://127.0.0.1:8088/` with `present_files` (when available) to preview. Never open HTML files via the `file://` protocol (ignore it even if the IDE opens one automatically), and never use self-hosted servers like `python -m http.server` or `ad-hoc static servers`. Next.js projects must also set `allowedDevOrigins: ["127.0.0.1"]` in `next.config`.
 
 Build production-grade AI agent endpoints on **EdgeOne Makers** — five framework routes, platform-injected runtime, file-based routing.
 
@@ -33,7 +33,7 @@ This skill covers five supported frameworks (DeepAgents, LangGraph, CrewAI, Open
 
 1. Skim the **Mental Model** below — Makers ≠ generic API routes
 2. Walk the **Decision Tree** to pick one of the five framework routes
-3. Read the matching `references/*-route.md` for a copy-paste skeleton
+3. Read the matching template from the [framework reference index](#routing) under `references/node-frameworks/` or `references/python-frameworks/`
 4. Self-check against the **Twelve Red Lines**
 5. Run through `references/review-checklist.md` before considering the work done
 
@@ -232,13 +232,7 @@ Need a sandbox to run code, process uploaded files, or use MCP tools?
 
 ### Install the EdgeOne CLI
 
-Ask the user for consent first, then install the pinned version:
-
-```bash
-npm install -g edgeone@1.7.7
-```
-
-Verify: `edgeone -v`.
+This Claude distribution uses preinstalled tools and dependencies only. Do not download, install, upgrade or run package-manager scaffolding through this plugin. If a prerequisite is missing, stop that operation and direct the user to the tool's official setup documentation; for EdgeOne CLI see [the published CLI documentation](https://www.npmjs.com/package/edgeone#readme). Reading guidance and writing source files remain available.
 
 ### Set environment variable
 

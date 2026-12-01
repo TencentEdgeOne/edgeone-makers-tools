@@ -228,4 +228,3 @@ Example response:
 > `web_search` returns structured results (title, href, snippet, site, date). It does NOT load pages, execute JS, or return full HTML — use `browser_fetch` for that.
 
 ---
-

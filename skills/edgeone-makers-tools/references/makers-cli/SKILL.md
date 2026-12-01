@@ -5,19 +5,13 @@ description: "EdgeOne Makers CLI command reference. Use when running edgeone CLI
 
 # EdgeOne Makers CLI Reference
 
+Require a verified signed-in account before publishing or uploading to EdgeOne, through CLI or MCP. An access, edit or delete token is not a publisher account. If authentication is unavailable, stop cloud publishing; local development may continue. Preserve the confirmed project and workspace, and obtain consent before persisting credentials or changing targets.
+
 ## Install
 
-Global installs need the user's consent — ask first, then install the pinned version:
+This Claude distribution uses preinstalled tools and dependencies only. Do not download, install, upgrade or run package-manager scaffolding through this plugin. If a prerequisite is missing, stop that operation and direct the user to the tool's official setup documentation; for EdgeOne CLI see [the published CLI documentation](https://www.npmjs.com/package/edgeone#readme). Reading guidance and writing source files remain available.
 
-```bash
-npm install -g edgeone@1.7.7
-```
-
-**This Skill requires CLI `>= 1.7.7` for every CLI execution flow**, including local dev, build, login, switching, linking, env, authenticated deployment and anonymous deployment / claim. Check `edgeone -v` before the first CLI operation and upgrade if lower. Writing code or reading guidance does not require installing/upgrading CLI; local previews do not require authentication unless they use credentialed services.
-
-**Release availability**: `1.7.7` is the public CLI baseline this Skill requires. If the pinned release is not yet available from the user's configured registry, stop and explain that the required release is unavailable; do not repeatedly install, silently continue with an older CLI, switch registries without consent, or assume a local development build is publicly released.
-
-Version alone is not proof of the invoked package's capabilities: verify the actual CLI on PATH. `login --help` must expose `--interaction`, `--workspace`, `--session`; explicit linking requires `makers link --help` with `--mode`, `link_existing`, `create_upload`, `--skip-env-sync`, `--expected-workspace`, and `--json`; `whoami --help` must expose `--json`. Missing capabilities after a reported version match require checking the installed package/path, not a legacy fallback, guessed flags or private credential files. An arbitrary exit 1 is never proof of missing login.
+Require CLI ≥ `1.7.7`. Verify `edgeone -v`, `login --help`, `whoami --help`, `makers link --help` and `makers deploy --help` expose the JSON, agent-interaction, safe-link and platform-attribution capabilities used below. Missing capabilities require the user to prepare a supported release outside this plugin; do not fall back to guessed flags.
 
 ## Login, workspace switching and project targets
 
@@ -78,9 +72,6 @@ Keep customer messages concise: login link, neutral workspace names, concrete ou
 | `edgeone makers deploy --platform <platform> -n <name>` | Deploy as a new project |
 | `edgeone makers deploy --platform <platform> -t <token>` | Deploy with API token (CI/headless) |
 | `edgeone makers deploy --platform <platform> -e preview` | Deploy to preview environment |
-| `edgeone makers deploy --platform <platform> --anonymous --json` | Deploy without login; claim later (this Skill requires CLI ≥ 1.7.7) |
-| `edgeone makers deploy --platform <platform> --anonymous --site china\|global --json` | Anonymous deploy to a specific site (omit `--site` to auto-detect by IP) |
-| `edgeone makers claim --sid <token>` | Claim an anonymously-deployed project (requires login) |
 | `edgeone makers link` | Link local project to remote EdgeOne project |
 | `edgeone makers env pull` | Pull remote env vars to local `.env` |
 | `edgeone makers env set <KEY> <VALUE>` | Set a remote environment variable |
@@ -89,10 +80,7 @@ Keep customer messages concise: login link, neutral workspace names, concrete ou
 | `edgeone login` | Login (browser-based) |
 | `edgeone login --site china` | Login to China site |
 | `edgeone login --site global` | Login to Global site |
-| `edgeone login --claim --local --json` | Background listener: prints the login+claim link for an anonymous deploy, then auto-links the claimed project |
 | `edgeone whoami` | Check current login status |
-
-> This Skill requires CLI `>= 1.7.7` for anonymous deploy and `claim` as well as other commands. The claim parameter is `--sid` (the anonymous token); `-t` is the account API token — they are different credentials. Tell the user the link expires in 60 minutes; never show the raw `expiresAt`. The claim link you present comes from `edgeone login --claim` (`claimLoginUrl`), not the bare `claimUrl` in the deploy JSON. Details: [makers-deploy/references/anonymous-deploy.md](../makers-deploy/references/anonymous-deploy.md).
 
 ## Deployment platform attribution
 
@@ -109,9 +97,9 @@ Before every CLI deployment, replace `<platform>` in the examples with a literal
 
 Do not infer the host from the model, application SDK, installed directories or tool names. SkillHub is a distribution channel, not a runtime host. Do not ask the user solely for attribution; use `skill-unknown` when the host is not explicitly identified. Never execute the literal `<platform>` placeholder.
 
-Pass `--platform` on **every** authenticated, anonymous, preview and subsequent deployment, including after claiming. The parameter is deploy-only, supported by both `makers deploy` and `pages deploy`; do not append it to login, whoami, dev, build, link, env or claim. It does not select an API site, workspace, runtime or credentials. Source precedence is `--platform` > `PAGES_SOURCE` > `cli`; do not change `PAGES_SOURCE` to a platform label.
+Pass `--platform` on every deployment. It applies only to deploy, not login, whoami, dev, build, link or env; it does not select credentials or workspace. Source precedence is `--platform` > `PAGES_SOURCE` > `cli`.
 
-**Capability gate:** run `edgeone makers deploy --help` on the actual CLI on PATH and require `--platform` before deployment. The `>= 1.7.7` baseline and pinned `1.7.7` install are not proof of `--platform` support. If missing, explain that the pinned `1.7.7` public release exposing this flag is required, obtain consent before upgrading, and verify help again. If that release is unavailable, stop; do not silently drop `--platform`, repeatedly reinstall the old pin, or assume a local development build is publicly released.
+**Capability gate:** check deploy help for `--platform`. If absent, stop and direct the user to the published CLI setup documentation; do not upgrade tools through this plugin or silently drop the flag.
 
 MCP tools do not inherit CLI flags. Use only a documented equivalent attribution field if the MCP tool exposes one; otherwise do not invent parameters or claim host-specific attribution, and do not repeat a completed deployment solely to add a label.
 
@@ -129,7 +117,7 @@ Or inline: `PAGES_SOURCE=skills edgeone makers dev`
 
 ### First-time setup
 
-Install and check capabilities, then follow the login/target flow above; these are separate steps, not a script to run blindly. Pure local previews do not need login when they use no credentialed services. For cloud-backed work, wait for target confirmation and verified association before running dev. Pull env only after confirmation of the correct target and local overwrite.
+Check preinstalled tools and capabilities, then follow the login/target flow above; these are separate steps, not a script to run blindly. Pure local previews do not need login when they use no credentialed services. For cloud-backed work, wait for target confirmation and verified association before running dev. Pull env only after confirmation of the correct target and local overwrite.
 
 ```bash
 export PAGES_SOURCE=skills

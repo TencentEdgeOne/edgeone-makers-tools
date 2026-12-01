@@ -1,6 +1,6 @@
 ---
 name: "edgeone-makers-env-adaption"
-description: "Environment-specific adaptation rules for EdgeOne Makers Skills running in sandboxed or restricted AI coding environments (e.g. WorkBuddy). Trigger when: the user is working in WorkBuddy or a sandboxed IDE where CLI prompts hang and network is proxy-isolated (but browser login still works). Covers: non-interactive CLI flags, network isolation workarounds, login in sandbox, proxy bypass, file preview constraints (MUST use http:// via dev server, NEVER file://, NEVER python -m http.server / npx serve), dev server requirements."
+description: "Environment-specific adaptation rules for EdgeOne Makers Skills running in sandboxed or restricted AI coding environments (e.g. WorkBuddy). Trigger when: the user is working in WorkBuddy or a sandboxed IDE where CLI prompts hang and network is proxy-isolated (but browser login still works). Covers: non-interactive CLI flags, network isolation workarounds, login in sandbox, proxy bypass, file preview constraints (MUST use http:// via dev server, NEVER file://, NEVER python -m http.server / ad-hoc static servers), dev server requirements."
 ---
 
 # Runtime Environment Adaptation Guide
@@ -27,7 +27,7 @@ preview     │                      ┌─ dev server running? ─ Yes ──�
 |---|---|---|
 | Preview local dev server | `present_files("http://127.0.0.1:8088/")` | ❌ Passing `/path/to/index.html` (IDE opens it via file://) |
 | Preview a deployed project | `present_files(deploy_url)` with `?eo_token=...` | ❌ Passing a local `dist/index.html` path |
-| Start dev server | `edgeone makers dev --name <p> --skip-env-sync` | ❌ `python -m http.server` / `npx serve` |
+| Start dev server | `edgeone makers dev --name <p> --skip-env-sync` | ❌ `python -m http.server` / `ad-hoc static servers` |
 | Verify dev server is up (agent-side API check) | `curl --noproxy '*' http://127.0.0.1:8088/api/...` ✅ works (same sandbox) | ❌ `curl localhost:8088` / plain `curl` (proxy + IPv6 → 404/000) |
 | Verify dev server is up (user-facing) | `present_files(http://127.0.0.1:8088/)` (platform tunnel) | ❌ Telling user to open `127.0.0.1:8088` — their browser can't reach the sandbox |
 
@@ -106,7 +106,7 @@ The Bash tool and `edgeone makers dev` run **in the same sandbox (same machine)*
 
 **Practical rule**:
 - Use `curl --noproxy '*' http://127.0.0.1:8088/...` from Bash to **agent-side verify** API endpoints during testing — this works (it was used to validate a full create→upload→like flow).
-- Do NOT rely on Bash curl to show the page to the user. The user's browser cannot reach `127.0.0.1:8088` inside the sandbox; for a user-facing preview, pass the dev URL to `present_files` (platform tunnel) or deploy and share the live URL.
+- Do NOT rely on Bash curl to show the page to the user. The user's browser cannot reach `127.0.0.1:8088` inside the sandbox; for a user-facing preview, pass the dev URL to `present_files` (platform tunnel) or explain the preview limitation; deployment is a separate, account-authenticated, user-authorized operation.
 
 ---
 
@@ -162,7 +162,7 @@ File permissions depend on the actual host. A persistence denial can occur after
 
 | Command | Execution mode | Reason |
 |------|---------|------|
-| `npm install` | **Foreground sync** | Usually 10-30s; running it in the background would leave later commands missing dependencies |
+
 | `edgeone makers dev` | **Background async** (`run_in_background`) | Long-running process, must not block the conversation |
 | `edgeone makers deploy` | Foreground with adequate timeout when supported; otherwise a host-managed background task | Wait for the original operation's final result. Background alone is not completion; do not start another deployment because output paused or the foreground budget expired. |
 
@@ -217,7 +217,7 @@ present_files("https://my-app-w9t0lxe8.edgeone.cool")                         # 
 
 `edgeone makers dev` **must NOT** be replaced by any of the following:
 - `python -m http.server`
-- `npx serve` / `npx http-server`
+- `ad-hoc static servers` / `ad-hoc static servers`
 - A local service started with Node.js `http.createServer` / `express`
 
 **Reason**: `edgeone makers dev` injects Blob credentials, emulates Cloud Functions routing, handles Edge Functions, and runs the middleware chain. A self-hosted server can only serve static files; its behavior diverges from production and produces mysterious "works locally, breaks on deploy" (or the reverse) issues.
@@ -254,11 +254,11 @@ After verifying the target, start the original dev operation with env preservati
 
 | Framework/package | Minimum version | Reason |
 |---------|---------|------|
-| EdgeOne CLI (all commands, including anonymous deploy / claim) | >= 1.7.7 | Unified execution baseline; verify installed capabilities and public release availability via makers-cli before running commands |
+| EdgeOne CLI (all supported commands) | >= 1.7.7 | Unified execution baseline; verify installed capabilities and public release availability via makers-cli before running commands |
 | Next.js | 16.x | The framework adapter tracks new versions |
 | @edgeone/pages-blob | >= 0.0.14 | Older versions have known bugs |
 
-Use `create-next-app@latest` rather than manually pinning an older version.
+Prepare the supported Next.js version using its official setup instructions outside this plugin.
 
 ---
 
@@ -270,20 +270,10 @@ WorkBuddy's right-side preview panel does NOT render `window.alert()` / `window.
 
 ### 14. Never hand the user a command to run
 
-The user has **no terminal** in the WorkBuddy sandbox. Any command you print as an instruction is dead text — they cannot execute it, and a non-technical user cannot read it either.
+This Claude distribution uses preinstalled tools and dependencies only. Do not download, install, upgrade or run package-manager scaffolding through this plugin. If a prerequisite is missing, stop that operation and direct the user to the tool's official setup documentation; for EdgeOne CLI see [the published CLI documentation](https://www.npmjs.com/package/edgeone#readme). Reading guidance and writing source files remain available.
 
-| Situation | Do this | Not this |
-|---|---|---|
-| Anonymous project needs claiming | With the user's consent (it writes login credentials into the project), run `edgeone login --claim --local --json` in the background and present its `claimLoginUrl` as a clickable link; the listener auto-links the project when the user finishes claiming | ❌ Printing `edgeone makers claim --sid <token>`, or presenting the bare `claimUrl` from the deploy JSON (the CLI never learns the login state) |
-| The user needs to log in | Execute the shared makers-cli agent login flow after version/capability checks; no default local credential copy | ❌ Sending the user to a terminal or repeating a site-only/local login procedure |
-
-You are the one with shell access — use it. Only ask the user to type something when it genuinely cannot be automated (e.g. completing a login in the browser window you opened), and say plainly what you need from them.
+Use supported host interactions for login choices and local previews. Cloud publishing requires account verification and explicit deployment intent.
 
 ### 14.1 Never let the key result get folded into a process message
 
-WorkBuddy can collapse content emitted in the same message as a running or just-finished Bash command into a collapsible process entry. When the user asks to deploy, the deploy URL and claim link must never land there — if they do, the user sees nothing.
-
-| Situation | Do this | Not this |
-|---|---|---|
-| A deploy just finished | Wait for the Bash call to fully return, then send the result (URL + claim link) **as its own message** | ❌ Emitting the result in the same message where the deploy ran, or attaching it to the command's stdout |
-| Running a long command | Report progress only in later messages, after the tool call returns | ❌ Writing "here is your URL" inside the same turn as the command output |
+Report deployment results after the original operation finishes, using the user’s language and available host UI.

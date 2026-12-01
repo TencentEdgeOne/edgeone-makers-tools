@@ -25,7 +25,7 @@ happened rather than asking the user to pick a different framework.
 
 ### Angular
 
-- Scaffold: `npx @angular/cli@latest new app --directory . --skip-git --defaults`
+- Scaffold: follow the framework’s official setup instructions outside this plugin.
 - Build command: `npm run build`
 - Output directory: `dist/<project-name>/browser` for Angular 17+, `dist/<project-name>` before that
 - Adapter: none for a static build
@@ -35,7 +35,7 @@ happened rather than asking the user to pick a different framework.
 
 ### Gatsby
 
-- Scaffold: `npx gatsby new .`
+- Scaffold: follow the framework’s official setup instructions outside this plugin.
 - Build command: `npm run build`
 - Output directory: `public`
 - Adapter: none — Gatsby builds static output
@@ -53,7 +53,7 @@ happened rather than asking the user to pick a different framework.
 
 ### Solid Start
 
-- Scaffold: `npm init solid@latest`
+- Scaffold: follow the framework’s official setup instructions outside this plugin.
 - Build command: `npm run build`
 - Output directory: `.output/public` for a static preset
 - Adapter: Vite-based, so `@edgeone/vite` for a server build
@@ -61,7 +61,7 @@ happened rather than asking the user to pick a different framework.
 
 ### Qwik
 
-- Scaffold: `npm create qwik@latest`
+- Scaffold: follow the framework’s official setup instructions outside this plugin.
 - Build command: `npm run build`
 - Output directory: `dist`
 - Adapter: `@edgeone/vite` when server rendering

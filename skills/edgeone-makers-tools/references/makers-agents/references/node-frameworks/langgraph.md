@@ -17,9 +17,7 @@
 
 ## Dependencies
 
-```bash
-npm install @langchain/langgraph@^1.4.14 @langchain/openai@1.5.8 @langchain/core@^1.2.9 zod@^4.3.6
-```
+Required packages: `@langchain/langgraph@^1.4.14`, `@langchain/openai@1.5.8`, `@langchain/core@^1.2.9`, `zod@^4.3.6`. Prepare them outside this plugin using official package documentation.
 
 > `@langchain/openai` is held at 1.5.8 rather than the registry's latest, and the exact pin is deliberate: 1.5.9 raised its engine floor to Node 22 while the sandbox runs Node 20. npm reports that as a warning and installs anyway, so nothing fails until the package does. Holding it there also keeps the transitive `openai` on the 6 line — a bare `@langchain/openai` resolves to 1.5.11, which pulls `openai` 7 and brings the same Node 22 claim in through the back door.
 

@@ -239,8 +239,9 @@ These are not scanned or copied to build output:
 
 ## Local Development
 
+Required packages: `edgeone@1.7.7`. Prepare them outside this plugin using official package documentation.
+
 ```bash
-npm install -g edgeone@1.7.7   # Install CLI (ask the user for consent first)
 edgeone makers dev               # Start local dev server
 ```
 

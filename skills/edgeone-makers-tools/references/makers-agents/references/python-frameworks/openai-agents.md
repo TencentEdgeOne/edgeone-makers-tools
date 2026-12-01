@@ -24,9 +24,7 @@ openai>=1.50.0
 pydantic>=2.0.0
 ```
 
-```bash
-pip install -r requirements.txt
-```
+Required dependencies are declared in `requirements.txt`. Prepare them outside this plugin using official package documentation.
 
 `edgeone.json`:
 ```json
@@ -68,7 +66,6 @@ from openai import OpenAI
 
 DEFAULT_MODEL = "@makers/hy3-preview"
 
-
 def build_client(env: dict) -> OpenAI:
     """Build OpenAI client pointing to AI Gateway."""
     return OpenAI(
@@ -82,7 +79,6 @@ def build_client(env: dict) -> OpenAI:
 ```python
 # agents/<name>/_agents.py
 from agents import Agent
-
 
 def build_agent(model: str, ctx_tools=None):
     """Build the main agent with platform tools."""
@@ -104,7 +100,6 @@ def build_agent(model: str, ctx_tools=None):
 from agents import Runner
 from ._model import build_client, DEFAULT_MODEL
 from ._agents import build_agent
-
 
 async def handler(ctx):
     message = ctx.request.body.get("message", "")

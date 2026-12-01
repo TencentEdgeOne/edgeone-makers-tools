@@ -47,9 +47,7 @@ export default defineConfig({
 Required for server rendering. A project with `ssr: false` builds to static client output
 and needs none — but adding a loader that must run on the server makes it required.
 
-```bash
-npm install @edgeone/react-router
-```
+Required packages: `@edgeone/react-router`. Prepare them outside this plugin using official package documentation.
 
 ```typescript
 // vite.config.ts
@@ -69,9 +67,7 @@ Note the **named** export `edgeoneAdapter`, called as a plugin.
 
 ## Scaffold
 
-```bash
-npx create-react-router@latest . --yes --no-git-init --install
-```
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

@@ -18,9 +18,7 @@ TanStack Start 1.132+ is supported. EdgeOne CLI must be 1.2.0 or newer.
 
 **Always required.** TanStack Start needs a deployment target to emit a server bundle.
 
-```bash
-npm install @edgeone/tanstack-start
-```
+Required packages: `@edgeone/tanstack-start`. Prepare them outside this plugin using official package documentation.
 
 ```typescript
 // vite.config.ts
@@ -60,19 +58,7 @@ rather than trying to configure both.
 
 ## Scaffold
 
-```bash
-npx @tanstack/cli@latest create . --framework react --non-interactive --no-git --no-intent
-```
-
-This replaces `create-tsrouter-app`, which is deprecated and now prints a notice saying so.
-The rename is the smaller half of the change: that package defaults to router-only
-compatibility mode — file-based routing with none of Start — so it scaffolded a project
-this document does not describe, with no `@tanstack/react-start` to attach an adapter to.
-The command above scaffolds Start itself.
-
-Tailwind needs no flag; a standard scaffold always enables it, and `--tailwind` survives
-only as a deprecated no-op. `--no-intent` skips TanStack Intent, which reaches the network
-to write agent config and fails the scaffold when it cannot.
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

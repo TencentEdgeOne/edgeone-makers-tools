@@ -19,9 +19,7 @@ so the platform adapter is the generic Vite one.
 Required when the app renders on the server. A fully pre-rendered Vike site is static
 output and needs none.
 
-```bash
-npm install @edgeone/vite
-```
+Required packages: `@edgeone/vite`. Prepare them outside this plugin using official package documentation.
 
 ```typescript
 // vite.config.ts
@@ -45,15 +43,7 @@ config was written against the old major and the option should be deleted.
 
 ## Scaffold
 
-```bash
-npm create vike@latest . -- --react --edgeone --skip-git
-```
-
-`--edgeone` is the scaffolder's own EdgeOne Pages integration: it declares `@edgeone/vite`
-and registers the plugin, so a project scaffolded this way already has everything under
-"The adapter" above and only needs the asset prefix added. There is no `--typescript` —
-this scaffolder writes TypeScript either way, and passing it stops the run with
-"Unknown option typescript".
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

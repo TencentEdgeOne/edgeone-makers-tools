@@ -165,9 +165,7 @@ async def handler(ctx):
 ### 2. `requirements.txt`
 
 Install dependencies locally for development:
-```bash
-pip install -r requirements.txt
-```
+Required dependencies are declared in `requirements.txt`. Prepare them outside this plugin using official package documentation.
 
 ```txt
 # CrewAI core (version aligned with the platform's bundled lib: .edgeone/agent-python/lib/)
@@ -194,7 +192,6 @@ DEFAULT_MODEL = "@makers/deepseek-v4-flash"
 _crewai_llm_singleton: Any = None
 _singleton_env_fingerprint: tuple[str, str] | None = None
 
-
 def get_env(context_env: Mapping[str, str] | None) -> dict[str, str]:
     """Extract and validate required vars from context.env (do NOT read os.environ)"""
     source = dict(context_env or {})
@@ -202,7 +199,6 @@ def get_env(context_env: Mapping[str, str] | None) -> dict[str, str]:
     if missing:
         raise RuntimeError(f"Missing environment variables: {', '.join(missing)}")
     return {k: source[k] for k in REQUIRED_ENV}
-
 
 def get_crewai_llm(env: Mapping[str, str], *, model: str = DEFAULT_MODEL) -> Any:
     """CrewAI LLM bound to AI Gateway."""
@@ -283,7 +279,6 @@ from typing import Any
 
 _SKILLS_DIR = Path(__file__).resolve().parent / "skills"
 
-
 def _resolve_skill_dirs() -> list[str]:
     """Collect local skill directories; CrewAI 1.14+ natively loads these SKILL.md files"""
     dirs: list[str] = []
@@ -292,7 +287,6 @@ def _resolve_skill_dirs() -> list[str]:
         if candidate.is_dir():
             dirs.append(str(candidate))
     return dirs
-
 
 def build_email_draft_crew(llm, *, classified, rules) -> Any:
     from crewai import Crew, Process
@@ -327,7 +321,6 @@ from typing import Any
 from crewai.utilities.events import crewai_event_bus
 from crewai.utilities.events.task_events import TaskCompletedEvent
 from crewai.utilities.events.llm_events import LLMStreamChunkEvent
-
 
 class CrewProgressBridge:
     """Subscribe to CrewAI events → push onto an asyncio.Queue → SSE generator yields"""
@@ -370,7 +363,6 @@ from _crew import build_email_draft_crew
 from _events import CrewProgressBridge
 from _llm import get_crewai_llm, get_env
 
-
 async def event_stream(context, body) -> AsyncIterator[str]:
     """yield SSE frames"""
     queue: asyncio.Queue = asyncio.Queue()
@@ -412,7 +404,6 @@ async def event_stream(context, body) -> AsyncIterator[str]:
     finally:
         bridge.stop()
         yield "data: [DONE]\n\n"
-
 
 async def handler(context):
     body = getattr(getattr(context, "request", None), "body", None) or {}

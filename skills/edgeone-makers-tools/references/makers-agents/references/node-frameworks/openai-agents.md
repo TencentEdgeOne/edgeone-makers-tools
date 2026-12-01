@@ -16,11 +16,9 @@
 
 ## Dependencies
 
-```bash
-npm install @openai/agents@^0.17.2 openai@^7.12.1 zod@^4.3.6
-```
+Required packages: `@openai/agents@^0.17.2`, `openai@^7.12.1`, `zod@^4.3.6`. Prepare them outside this plugin using official package documentation.
 
-> `npm install` prints an `EBADENGINE` warning here and that is expected, not a failed install. `@openai/agents` 0.15 moved its direct `openai` dependency to `^7.2.0`, and `openai` 7 declares Node >=22 while the sandbox runs Node 20; the only way to silence the warning is to hold the SDK back three minors to 0.14.3, which is not worth it. Streaming chat completions were verified working on Node 20.20.2 — do not spend a turn "fixing" the warning.
+> The declared OpenAI dependencies may report Node engine compatibility warnings on Node 20. Use a supported runtime and prepare dependencies outside this plugin; preserve the documented SDK versions.
 
 `edgeone.json`:
 ```json
@@ -198,6 +196,7 @@ export async function onRequest(context: any) {
           const sse = toSseEvent(event);
           if (sse) yield sseEvent({ type: sse.event, ...sse.data });
         }
+        if (!signal?.aborted) yield 'data: [DONE]\n\n';
       } catch (e) {
         const err = e as Error;
         if (err.name === 'AbortError' || signal?.aborted) return;
@@ -381,7 +380,7 @@ export async function callChat(message: string) {
       'Content-Type': 'application/json',
       'makers-conversation-id': conversationId,        // ⭐ required
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: message }] }),
   });
 }
 

@@ -140,4 +140,3 @@ const resp = await fetch('/history', {
 ### i18n
 - Use `lib/i18n.tsx` to provide a Provider + hook
 - Language hint: the frontend appends a locale tag (e.g. a Chinese-language tag, or `[Language: English]`) to the end of the message; the backend determines locale from this
-

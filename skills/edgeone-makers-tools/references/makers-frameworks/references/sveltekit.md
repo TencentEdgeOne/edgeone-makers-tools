@@ -20,9 +20,7 @@ SvelteKit 2.4+ is supported. EdgeOne CLI must be 1.2.0 or newer.
 **Always required.** SvelteKit cannot build without an adapter, and the one that produces
 platform output is `@edgeone/sveltekit`.
 
-```bash
-npm install @edgeone/sveltekit
-```
+Required packages: `@edgeone/sveltekit`. Prepare them outside this plugin using official package documentation.
 
 ### Where the config lives
 
@@ -62,9 +60,7 @@ the app is prerendered.
 
 ## Scaffold
 
-```bash
-npx sv create . --template minimal --types ts --no-add-ons --install npm
-```
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

@@ -22,9 +22,7 @@
 claude-agent-sdk>=0.1.0
 ```
 
-```bash
-pip install -r requirements.txt
-```
+Required dependencies are declared in `requirements.txt`. Prepare them outside this plugin using official package documentation.
 
 `edgeone.json`:
 ```json
@@ -65,10 +63,8 @@ pip install -r requirements.txt
 # agents/<name>/_model.py
 DEFAULT_MODEL = "@makers/deepseek-v4-flash"
 
-
 def resolve_model_name(env: dict) -> str:
     return env.get("AI_GATEWAY_MODEL") or DEFAULT_MODEL
-
 
 def collect_gateway_env(env: dict) -> dict:
     """Map AI_GATEWAY_* to ANTHROPIC_* variables the SDK expects."""
@@ -99,7 +95,6 @@ query_env = {
 # agents/<name>/index.py
 from claude_agent_sdk import query, create_sdk_mcp_server
 from ._model import resolve_model_name, collect_gateway_env
-
 
 async def handler(ctx):
     message = ctx.request.body.get("message", "")

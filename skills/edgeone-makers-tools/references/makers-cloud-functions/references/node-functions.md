@@ -94,7 +94,7 @@ export async function onRequestGet(context) {
 }
 ```
 
-⚠️ Install dependencies in project root `package.json` — the platform builds them automatically.
+⚠️ Declare dependencies in project root `package.json` and prepare them outside this plugin — the platform builds them automatically.
 
 ## Express integration
 
@@ -253,8 +253,9 @@ export function onRequestGet(context) {
 
 ## Local Development
 
+Required packages: `edgeone@1.7.7`. Prepare them outside this plugin using official package documentation.
+
 ```bash
-npm install -g edgeone@1.7.7   # Install CLI (ask the user for consent first)
 edgeone makers dev               # Start local dev server on port 8088
 ```
 

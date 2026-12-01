@@ -1,32 +1,23 @@
-# EdgeOne Makers
+# EdgeOne Makers for Claude
 
-EdgeOne Makers provides Claude with platform-specific guidance for building and deploying web applications, AI agents, and serverless services on Tencent EdgeOne Makers.
-
-## What the plugin does
-
-The plugin registers one skill, `edgeone-makers-tools`. Its entry point routes Claude to the relevant reference documents instead of loading every guide at once. It covers framework adapters, AI agent development and migration, Cloud Functions, Edge Functions, middleware, KV and Blob storage, project scaffolding, and deployment workflows.
-
-This Claude-only distribution contains Markdown guidance, a plugin manifest, a PNG icon, and the license. It bundles no executable scripts, command hooks, package manifests, or dependency lockfiles. Following the guidance can still involve running external tools or changing cloud resources, so those actions require the user's authorization.
+This Claude-only publication contains Markdown guidance, a plugin manifest, a PNG icon, and the MIT license. It provides framework, Agent, function, storage and deployment guidance without bundled executables or hooks.
 
 ## Installation and use
 
-Once the listing is published, search for `edgeone-makers-tools` in the Claude plugin directory and follow the installation prompts. In Claude Code, open `/plugin` and use the Discover tab to find the plugin once it is available there.
+Once listed, install `edgeone-makers-tools` from the Claude plugin directory. The submitted GitHub source is [the claude-marketplace branch](https://github.com/TencentEdgeOne/edgeone-makers-tools/tree/claude-marketplace), not the general source branch.
 
-After installation, ask Claude to help with a specific task, for example:
-
-- Configure a Next.js application for EdgeOne Makers.
-- Build a Cloud Function API or an AI agent.
-- Store application data using KV or Blob storage.
-- Deploy a project to EdgeOne Makers after confirming the target.
-
-The guidance starts at [the skill entry point](skills/edgeone-makers-tools/SKILL.md).
+Start with [the skill entry point](skills/edgeone-makers-tools/SKILL.md). Ask for a specific task, such as configuring a framework adapter, implementing a Cloud Function, or deploying to a confirmed project.
 
 ## Setup and authorization
 
-Reading the guides and writing code do not require a CLI installation or cloud authentication. Before running EdgeOne CLI commands, follow the installation instructions published by [EdgeOne Makers](https://pages.edgeone.ai/) and check the [CLI guide](skills/edgeone-makers-tools/references/makers-cli/SKILL.md). These guides require CLI version 1.7.0 or later and verification of the required command capabilities. Obtain consent before installing or upgrading external tools.
+This Claude distribution uses preinstalled tools and dependencies only. Do not download, install, upgrade or run package-manager scaffolding through this plugin. If a prerequisite is missing, stop that operation and direct the user to the tool's official setup documentation; for EdgeOne CLI see [the published CLI documentation](https://www.npmjs.com/package/edgeone#readme). Reading guidance and writing source files remain available.
 
-Authenticate through the supported tool flow only when the requested operation needs it. Do not read or copy private credential files or expose secrets. Confirm the account, workspace, project, and deployment intent before changing remote resources. MCP integrations are optional, not a prerequisite for using this plugin.
+Require CLI ≥ `1.7.7` and verify capabilities using [the CLI guide](skills/edgeone-makers-tools/references/makers-cli/SKILL.md).
 
-## License and source
+Require a verified signed-in account before publishing or uploading to EdgeOne, through CLI or MCP. An access, edit or delete token is not a publisher account. If authentication is unavailable, stop cloud publishing; local development may continue. Preserve the confirmed project and workspace, and obtain consent before persisting credentials or changing targets.
 
-This plugin is licensed under the [MIT License](LICENSE). The [main branch](https://github.com/TencentEdgeOne/edgeone-makers-tools/tree/main) contains the multi-platform source and maintenance tools; `claude-marketplace` contains the Claude-only publication files.
+MCP is optional. This distribution does not support publishing first and signing in later; no account-independent deployment or claim instructions are included.
+
+## Source and license
+
+The [main branch](https://github.com/TencentEdgeOne/edgeone-makers-tools/tree/main) maintains the multi-platform source. This publication is generated using its Claude export rules. See [MIT License](LICENSE).

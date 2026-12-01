@@ -16,14 +16,7 @@ install.** Nitro's own preset detection does the work.
 
 ## Scaffold
 
-```bash
-npx nuxi@latest init . --template minimal --packageManager npm --no-gitInit --force
-```
-
-`--template` is required. Without it `nuxi` stops with "Non-interactive terminal detected.
-Missing required argument: --template" and prints its usage instead of scaffolding, which
-in a sandbox reads as a scaffolder that produced nothing. `minimal` is the Nuxt 4 starter;
-`content`, `module`, and `ui` are the other choices it offers.
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

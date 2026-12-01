@@ -15,9 +15,7 @@
 
 ## Dependencies
 
-```bash
-npm install deepagents@1.13.3 @langchain/core@^1.2.9 @langchain/langgraph@^1.4.14 @langchain/langgraph-checkpoint@^1.1.5 @langchain/langgraph-sdk@^1.9.23 @langchain/openai@1.5.8 langchain@^1.5.10 langsmith@^0.9.0 zod@^4.3.6
-```
+Required packages: `deepagents@1.13.3`, `@langchain/core@^1.2.9`, `@langchain/langgraph@^1.4.14`, `@langchain/langgraph-checkpoint@^1.1.5`, `@langchain/langgraph-sdk@^1.9.23`, `@langchain/openai@1.5.8`, `langchain@^1.5.10`, `langsmith@^0.9.0`, `zod@^4.3.6`. Prepare them outside this plugin using official package documentation.
 
 > ⛔ **Declare the langchain/langgraph packages explicitly — do not rely on npm installing them for you.** `deepagents` 1.10.6 moved `langchain`, `langsmith`, `@langchain/langgraph`, `@langchain/langgraph-sdk` and `@langchain/langgraph-checkpoint` out of `dependencies` and into `peerDependencies`. npm 7+ installs peers automatically, so a project that declares only `deepagents` still imports fine locally and in preview. It fails in production: the runtime resolves auto-externalized packages from what `package.json` declares, so an undeclared peer is simply not there, and `import 'deepagents'` dies with `Cannot find package 'langchain'` before `onRequest` is ever called. Every route then hangs until the gateway times out and returns an HTML 500 — including routes that only validate input, which is what distinguishes this from a missing API key.
 

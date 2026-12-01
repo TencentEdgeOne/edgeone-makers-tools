@@ -9,12 +9,7 @@ fail.
 
 ## Scaffold
 
-```bash
-npm create vite@latest . -- --template react-ts
-```
-
-Templates: `react-ts`, `react`, `vue-ts`, `vue`, `svelte-ts`, `solid-ts`, `vanilla-ts`,
-`preact-ts`, `lit-ts`, `qwik-ts`.
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

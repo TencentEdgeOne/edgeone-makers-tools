@@ -27,9 +27,7 @@ langchain-core>=0.3.0
 pydantic>=2.0.0
 ```
 
-```bash
-pip install -r requirements.txt
-```
+Required dependencies are declared in `requirements.txt`. Prepare them outside this plugin using official package documentation.
 
 `edgeone.json`:
 ```json
@@ -73,7 +71,6 @@ from langchain_openai import ChatOpenAI
 DEFAULT_MODEL = "@makers/deepseek-v4-flash"
 _model_cache: dict = {}
 
-
 def get_model(env: dict) -> ChatOpenAI:
     cache_key = env.get("AI_GATEWAY_BASE_URL", "")
     if cache_key in _model_cache:
@@ -96,7 +93,6 @@ def get_model(env: dict) -> ChatOpenAI:
 # agents/<name>/_graph.py
 from langgraph.graph import StateGraph, MessagesState, START, END
 from langgraph.prebuilt import ToolNode
-
 
 def build_graph(model, tools, checkpointer=None, store=None):
     model_with_tools = model.bind_tools(tools)
@@ -131,7 +127,6 @@ def build_graph(model, tools, checkpointer=None, store=None):
 # agents/<name>/index.py
 from ._llm import get_model
 from ._graph import build_graph
-
 
 async def handler(ctx):
     message = ctx.request.body.get("message", "")

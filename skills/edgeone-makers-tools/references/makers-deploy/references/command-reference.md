@@ -1,5 +1,7 @@
 # Command Reference
 
+Require a verified signed-in account before publishing or uploading to EdgeOne, through CLI or MCP. An access, edit or delete token is not a publisher account. If authentication is unavailable, stop cloud publishing; local development may continue. Preserve the confirmed project and workspace, and obtain consent before persisting credentials or changing targets.
+
 ## Contents
 
 - [Edge/Node Functions Initialization](#edgenode-functions-initialization)
@@ -10,7 +12,6 @@
 - [Full Command Reference (Makers)](#full-command-reference-makers)
 - [Makers Commands (Agent Projects)](#makers-commands-agent-projects)
 - [Non-Interactive Flags](#non-interactive-flags)
-- [Anonymous Deploy](#anonymous-deploy)
 
 ## Edge/Node Functions Initialization
 
@@ -56,7 +57,7 @@ Credentials are managed by CLI or securely injected into the process environment
 
 | Action | Command |
 |--------|---------|
-| Install CLI | `npm install -g edgeone@1.7.7` (ask the user for consent first) |
+| CLI prerequisite | Preinstalled CLI ≥ 1.7.7; [official setup documentation](https://www.npmjs.com/package/edgeone#readme), prepared outside this plugin |
 | Check version | `edgeone -v` (require ≥ 1.7.7 for all CLI execution; if the public package is unavailable, stop and explain rather than retrying installs) |
 | Login (desktop, unknown target) | `edgeone login --interaction agent` |
 | Login (China, explicit site) | `edgeone login --site china --interaction agent` |
@@ -66,7 +67,6 @@ Credentials are managed by CLI or securely injected into the process environment
 | Switch/confirm workspace | `edgeone workspace use <workspaceId> --interaction agent` |
 | Continue pending switch | `edgeone workspace use <workspaceId> --interaction agent --session <sessionId>` |
 | Discover workspaces | `edgeone workspace ls --json` |
-| Login + claim anonymous project | `edgeone login --claim --local --json` (with user consent, run in background after an anonymous deploy; prints `claimLoginUrl`, then waits) |
 | View login info | `edgeone whoami --json` after verifying CLI ≥ 1.7.7 and actual JSON capability |
 | Logout (only when requested, not workspace switching) | `edgeone logout` |
 | Switch account | `edgeone switch --interaction agent` |
@@ -79,9 +79,6 @@ Credentials are managed by CLI or securely injected into the process environment
 | Deploy preview | `edgeone makers deploy --platform <platform> -e preview` |
 | Deploy with token | `edgeone makers deploy --platform <platform> -t <token>` |
 | Deploy (JSON, Agent/CI) | `edgeone makers deploy --platform <platform> -n <name> -t <token> --json` |
-| Deploy anonymously (no login) | `edgeone makers deploy --platform <platform> --anonymous --json` |
-| Deploy anonymously to a site | `edgeone makers deploy --platform <platform> --anonymous --site china\|global --json` |
-| Claim an anonymous project | `edgeone makers claim --sid <anonymous-token> --json` |
 
 ## Makers Commands (Agent Projects)
 
@@ -110,12 +107,5 @@ For projects with `agents/` directory (AI Agent endpoints). `edgeone makers` com
 | `--platform <platform>` | deploy only | Deployment attribution; replace with the confirmed host label from [deployment environment setup](../SKILL.md#environment-setup). Explicit value overrides `PAGES_SOURCE`; verify CLI help exposes it. |
 | `--port <number>` | dev | Custom frontend port |
 | `-e preview\|production` | deploy | Target environment |
-| `--anonymous` | deploy | Deploy without login; ignored when already authenticated. No `-a` short form (taken by `--area`) |
-| `--site china\|global` | deploy (with `--anonymous`), login | Target API site; auto-detected by IP when omitted |
-| `--sid <token>` | claim | Anonymous identity token; optional when `.edgeone/anonymous.json` exists. **Not** the same as `-t` |
 
 **Credential precedence** is resolved by CLI: explicit argument / environment, project-local auth, then global login. Directory association may select its owning workspace for project operations. The flag examples describe syntax only, not permission to expose tokens in chat or command logs; prefer secure environment injection and preserve existing sources unless the user authorizes a change.
-
-## Anonymous Deploy
-
-For login-free deployment and the claim flow, see [anonymous-deploy.md](anonymous-deploy.md).

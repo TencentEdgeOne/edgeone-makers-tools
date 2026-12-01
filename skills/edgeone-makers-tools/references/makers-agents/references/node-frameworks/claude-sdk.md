@@ -16,11 +16,9 @@
 
 ## Dependencies
 
-```bash
-npm install @anthropic-ai/claude-agent-sdk@^0.3.266 zod@^4.3.6
-```
+Required packages: `@anthropic-ai/claude-agent-sdk@^0.3.266`, `zod@^4.3.6`. Prepare them outside this plugin using official package documentation.
 
-> Of the four Node routes this is the only dependency set with no Node 22 claims anywhere in it, so the install is warning-free. It is also the largest tree — around 110 packages against roughly 25 for the others — which makes it the route where writing `package.json` first and letting the install run while you write the app saves the most wall-clock time.
+> Prepare the declared dependency versions outside this plugin before running the application.
 
 `edgeone.json`:
 ```json
@@ -107,16 +105,13 @@ async function resolveClaudeSessionBinding(
 }
 ```
 
-**Legacy fallback** (runtimes without `claudeSessionBinding`): hash/normalise the conversation ID into a UUID — UUIDs reuse directly; arbitrary IDs cannot be bound.
+**Legacy fallback** (runtimes without `claudeSessionBinding`): only valid UUID conversation IDs can be reused. Other IDs disable session resume; do not coerce them into a shared UUID.
 
 ```typescript
-/** Normalise an arbitrary conversationId into a valid UUID */
 function normalizeUuid(id: string): string | null {
   if (!id) return null;
   const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (uuidRe.test(id)) return id.toLowerCase();
-  const hex = id.replace(/[^0-9a-f]/gi, '').padEnd(32, '0').slice(0, 32);
-  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;
+  return uuidRe.test(id) ? id.toLowerCase() : null;
 }
 
 async function resolveLegacySessionBinding(
@@ -269,7 +264,8 @@ export async function onRequest(context: any) {
   const edgeoneMcpServer = createSdkMcpServer(edgeoneBundle);
 
   async function* run(sig?: AbortSignal): AsyncGenerator<string> {
-    const sessionBinding = await resolveClaudeSessionBinding(store, conversationId, process.cwd());
+    const sessionStore = typeof store?.claudeSessionStore === 'function' ? store.claudeSessionStore() : undefined;
+    const sessionBinding = await resolveClaudeSessionBinding(store, sessionStore, conversationId, process.cwd());
 
     const stream = query({
       prompt: message,
@@ -286,6 +282,7 @@ export async function onRequest(context: any) {
           'custom-tools': customMcpServer,
         },
         allowedTools: edgeoneBundle.allowedTools,
+        sessionStore,
         ...sessionBinding,
         abortController: sig ? { signal: sig } as any : undefined,
       },
@@ -368,7 +365,7 @@ const chatResp = await fetch('/chat', {
     'makers-conversation-id': conversationId,         // ⭐ required
   },
   body: JSON.stringify({
-    message: userInput,
+    messages: [{ role: 'user', content: userInput }],
     files: uploadedFiles,    // [{ name, base64 }]
   }),
 });
@@ -386,7 +383,6 @@ async function stopAgent() {
 ---
 
 ## See Also
-
 
 - Route C (OpenAI Agents): [`openai-agents.md`](./openai-agents.md)
 - Route D (LangGraph + DeepAgents): [`langgraph.md`](./langgraph.md)

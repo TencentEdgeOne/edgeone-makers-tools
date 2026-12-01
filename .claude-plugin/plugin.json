@@ -1,6 +1,6 @@
 {
   "name": "edgeone-makers-tools",
-  "description": "EdgeOne Makers platform development skills — AI Agents, Cloud Functions, Edge Functions, Storage, Middleware, and Deployment.",
+  "description": "EdgeOne Makers platform development skills — AI Agents, Cloud Functions, Edge Functions, Storage, Middleware, and Deployment. Requires authenticated publishing and preinstalled tools.",
   "version": "2.0.0",
   "author": {
     "name": "EdgeOne"

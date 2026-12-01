@@ -12,9 +12,7 @@ hugo new site . --force
 - Build command: `hugo --minify`
 - Output directory: `public`
 
-Hugo is a Go binary, not an npm package, so there is no `npm install` step and no
-`package.json` unless a theme's asset pipeline needs one. Declare the build explicitly
-because the default `npm run build` does not exist here:
+Hugo is a Go binary and must already be available. Prepare it outside this plugin using the official Hugo setup instructions. No `package.json` is needed unless the theme has an asset pipeline; declare the build explicitly because the default `npm run build` does not exist here:
 
 ```json
 {
@@ -37,24 +35,24 @@ blank page. Either add a theme or write the layouts in `layouts/`.
 
 ## Eleventy
 
-- Build command: `npx @11ty/eleventy`
+- Build command: `./node_modules/.bin/eleventy`
 - Output directory: `_site`
 
 ## Hexo
 
-- Build command: `npx hexo generate`
+- Build command: `./node_modules/.bin/hexo generate`
 - Output directory: `public`
 
 ## VitePress
 
-- Scaffold: `npx vitepress init`
+- Scaffold: follow the framework’s official setup instructions outside this plugin.
 - Build command: `npm run docs:build`
 - Output directory: `docs/.vitepress/dist`
 - Preview asset prefix: `base` in `.vitepress/config.ts`
 
 ## Docusaurus
 
-- Scaffold: `npx create-docusaurus@latest . classic --typescript`
+- Scaffold: follow the framework’s official setup instructions outside this plugin.
 - Build command: `npm run build`
 - Output directory: `build`
 - Preview asset prefix: `baseUrl` in `docusaurus.config.ts`

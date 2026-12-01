@@ -32,7 +32,7 @@ This is **unrelated** to project code, static hosting, or the `setLocalData` EPE
 ### Correct verification methods (WorkBuddy, in priority order)
 1. **WorkBuddy built-in browser preview** (pass `http://localhost:8088/` to `present_files` when available) — uses the host network, reliable.
 2. **Have the user verify from their system terminal**: `curl -I http://localhost:8088/` or just open it in a browser.
-3. **Deploy live directly** and verify with the real URL (closest to the production environment).
+3. **Verify an existing authenticated deployment** with its real URL. Do not publish merely to diagnose a local preview; a new deployment requires explicit user intent and a verified account.
 
 ### Forbidden / misconceptions (WorkBuddy)
 - ❌ Do not judge whether the dev server is alive by the status code of WorkBuddy sandbox Bash `curl localhost:<port>`.

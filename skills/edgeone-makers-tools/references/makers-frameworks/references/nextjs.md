@@ -22,9 +22,7 @@ of fetching the newest from a branch.
 
 ## Scaffold
 
-```bash
-npx create-next-app@15 . --typescript --tailwind --app --eslint --use-npm --yes
-```
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

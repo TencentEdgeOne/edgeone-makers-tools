@@ -24,9 +24,7 @@ langchain-core>=0.3.0
 pydantic>=2.0.0
 ```
 
-```bash
-pip install -r requirements.txt
-```
+Required dependencies are declared in `requirements.txt`. Prepare them outside this plugin using official package documentation.
 
 > **Note**: `deepagents` is a platform-provided package bundled with the EdgeOne Makers agent runtime. It is automatically available in the deployed environment.
 `edgeone.json`:
@@ -70,7 +68,6 @@ from langchain_openai import ChatOpenAI
 DEFAULT_MODEL = "@makers/deepseek-v4-flash"
 _model_cache: dict = {}
 
-
 def get_model(env: dict) -> ChatOpenAI:
     cache_key = env.get("AI_GATEWAY_BASE_URL", "")
     if cache_key in _model_cache:
@@ -92,7 +89,6 @@ def get_model(env: dict) -> ChatOpenAI:
 ```python
 # agents/<name>/_agent.py
 from deepagents import create_deep_agent
-
 
 def build_agent(model, tools):
     return create_deep_agent(
@@ -130,7 +126,6 @@ writer_agent = create_deep_agent(
 # agents/<name>/index.py
 from ._llm import get_model
 from ._agent import build_agent
-
 
 async def handler(ctx):
     message = ctx.request.body.get("message", "")

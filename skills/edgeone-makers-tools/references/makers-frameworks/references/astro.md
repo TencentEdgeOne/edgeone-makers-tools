@@ -12,17 +12,17 @@
 - [Not supported yet](#not-supported-yet)
 - [Feature support](#feature-support)
 
-Astro 4+ is supported, 5 recommended. The platform runtime is Node.js 22+.
+Astro 5, 6 and 7 are supported, 7 recommended. Astro 7 needs `@edgeone/astro` 1.2.0 or
+later; older adapter releases reject it at install time. The platform runtime is Node.js 22+.
 
 ## The adapter
 
-Required whenever `output` is `server` or `hybrid`. A pure `output: 'static'` site builds
+Required whenever `output` is `server`, or any page sets `export const prerender = false`
+(Astro 5 removed `hybrid`; it is now `static` plus per-page opt-out). A pure static site builds
 to plain files and needs none — but if you later add an API route or middleware, the
 adapter becomes required and nothing in the preview will tell you.
 
-```bash
-npm install @edgeone/astro
-```
+Required packages: `@edgeone/astro`. Prepare them outside this plugin using official package documentation.
 
 ```javascript
 // astro.config.mjs
@@ -49,9 +49,7 @@ Never install `@astrojs/vercel`, `@astrojs/netlify`, `@astrojs/cloudflare`, or
 
 ## Scaffold
 
-```bash
-npm create astro@latest . -- --yes --template minimal --install --no-git
-```
+Prepare the project using this framework’s official setup instructions outside this plugin. Once its dependencies and local tools are available, apply the platform configuration below. Do not execute downloaded scaffolders through this plugin.
 
 ## Preview asset prefix
 

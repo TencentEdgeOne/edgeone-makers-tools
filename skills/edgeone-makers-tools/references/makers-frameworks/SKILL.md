@@ -6,7 +6,7 @@ description: "Web framework support matrix for EdgeOne Makers — which platform
 # Web Frameworks
 
 Which framework a request names decides seven things and nothing else. Every framework
-runs the same flow — prepare the workspace, write files, install, start the preview,
+runs the same flow — prepare the workspace, write files, verify preinstalled dependencies, start the preview,
 verify — and differs only in the values below.
 
 | Slot | Why it matters |
