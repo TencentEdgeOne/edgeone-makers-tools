@@ -12,6 +12,8 @@ const files = [
   'makers-deploy/references/anonymous-deploy.md', 'makers-deploy/references/command-reference.md',
   'makers-env-adaption/SKILL.md', 'makers-agents/SKILL.md', 'makers-storage/references/kv.md',
 ];
+// A guide that defers to the host's own deploy command is not a standalone
+// deployment example, so it is not checked here.
 
 test('platform selection distinguishes the host from model, SDK and distribution channel', () => {
   const cli = read('makers-cli/SKILL.md');
