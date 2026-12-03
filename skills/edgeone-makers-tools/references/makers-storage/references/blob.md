@@ -24,10 +24,10 @@ EdgeOne Makers Blob is a distributed **object storage** service for Makers Funct
 ### 1. Install SDK
 
 ```bash
-npm install @edgeone/pages-blob@^0.0.14
+npm install @edgeone/pages-blob@^0.0.21
 ```
 
-> ⚠️ Version requirement: ≥ 0.0.14 (older versions have known bugs).
+> ⚠️ Version requirement: ≥ 0.0.21 (older versions have known bugs).
 
 ### 2. Basic Usage
 
@@ -524,7 +524,7 @@ export async function onRequest({ request }) {
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `Cannot find module '@edgeone/pages-blob'` | SDK not installed | Run `npm install @edgeone/pages-blob@^0.0.14` |
+| `Cannot find module '@edgeone/pages-blob'` | SDK not installed | Run `npm install @edgeone/pages-blob@^0.0.21` |
 | `get()` returns stale data / write not visible to the next read | Used default (eventual) consistency | Create the store with `getStore({ name, consistency: "strong" })` so **all** reads are strong |
 | Upload URL returns 403 | Content-Type mismatch or URL expired | Ensure client sends matching Content-Type header; check expiry |
 | Trying to use Blob in Edge Functions | Blob only works in Cloud Functions | Move code to `cloud-functions/` directory |
