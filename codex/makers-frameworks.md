@@ -6,7 +6,8 @@ description: >-
   preview asset-prefix option, the 404 convention, version floors, and the
   features the platform does not support yet. Read this whenever a request names
   a web framework: Next.js, Nuxt, Astro, React Router, SvelteKit, TanStack Start,
-  Vike, Vite / React / Vue, Hugo, or any other frontend framework.
+  Vike, Vite / React / Vue, Hugo, NestJS (Node Cloud Function), or any other
+  frontend or server-side framework.
 pathPatterns:
   - astro.config.mjs
   - astro.config.js
@@ -67,6 +68,11 @@ available in this skill, and it is why the adapter column below comes first.
 Five frameworks need one: Astro, React Router, SvelteKit, TanStack Start, Vike.
 Next.js and Nuxt are supported by the builder directly and need none.
 
+NestJS is a different shape and the exception to the seven slots above: it is
+compiled as a Node Cloud Function, not a frontend bundle, so it has no adapter,
+no asset prefix and no output directory to declare. What it has instead is an
+entry-file contract the builder must recognise — a wrong one serves silent 404s.
+
 ## Read the one document for the framework in the request
 
 | Framework | Read |
@@ -78,11 +84,12 @@ Next.js and Nuxt are supported by the builder directly and need none.
 | Vike | [references/vike.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/vike.md) |
 | Next.js | [references/nextjs.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/nextjs.md) |
 | Nuxt | [references/nuxt.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/nuxt.md) |
+| NestJS (Node Cloud Function, CLI `1.7.8`+) | [references/nestjs.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/nestjs.md) |
 | Vite / React / Vue single-page app | [references/vite-spa.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/vite-spa.md) |
 | Hugo and other static site generators | [references/static-generators.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/static-generators.md) |
 | Anything else (Docusaurus, Angular, Gatsby, Hexo, Qwik, Remix, Solid) | [references/other-frameworks.md](../skills/edgeone-makers-tools/references/makers-frameworks/references/other-frameworks.md) |
 
-Load one. Loading the whole set is 10 documents to answer a question about one framework.
+Load one. Loading the whole set is 11 documents to answer a question about one framework.
 
 ## Custom 404 pages
 
@@ -104,6 +111,10 @@ documents above describe in prose — kept here in one parseable place so the co
 lint and the install warmup do not each carry their own copy.
 
 Keep it in sync with the per-framework documents.
+
+NestJS is deliberately absent: it emits no frontend bundle and needs no adapter,
+so a profile here would make the adapter check demand a package a Nest project
+has nothing to do with. Its contract is documented in `references/nestjs.md`.
 
 - `detect` names the dependencies that prove the framework is in use.
 - `adapter.version` is the range to declare when a host adds the adapter to `package.json`
