@@ -47,7 +47,7 @@ names, `context.env`, routes). This document covers what Nest adds.
 | `typescript` | installed in the project (a dev dependency is fine) |
 | Root config | `tsconfig.json` at the project root |
 | Cloud Function runtime | Node 20 |
-| CLI | `edgeone@1.7.8-beta.2` or later (verified with `1.7.8-beta.3`) |
+| CLI | `edgeone@1.7.8` or later |
 
 The two decorator switches must be on in `tsconfig.json`. The Makers build falls
 back and enables them automatically, but your local `tsc` / `nest build` needs
@@ -64,20 +64,15 @@ them declared:
 
 ## CLI version floor
 
-The platform guide names `edgeone@1.7.8-beta.2` as the CLI package version; the
-Nest implementation was verified against `edgeone@1.7.8-beta.3` on CLI branch
-`feature/1123`. The two have **identical Nest build behaviour** — beta.3 only
-removes the production-deploy precheck, so `-e preview` can be the first
-deployment.
+`edgeone@1.7.8` is the first public release that includes the NestJS build, and
+it is the version floor: install `edgeone@1.7.8` or later.
 
 The pieces landed in stages: entry detection, decorator metadata and the lazy
 wrapper in `1.7.6`; automatic `externalNodeModules` collection, peer dependency
-copying and the non-fatal tsconfig-flag warning in `1.7.8-beta.1`. Use beta.2 or
-the first published build containing those commits. Earlier `1.7.6` builds need
+copying and the non-fatal tsconfig-flag warning in `1.7.8`. Earlier builds need
 hand-written `externalNodeModules`, miss `rxjs` peers, and fail when the tsconfig
-decorator flags are absent. A beta tag is not a public release guarantee — check
-the installed version and the capabilities its `edgeone makers deploy --help`
-exposes.
+decorator flags are absent. Check the installed version and the capabilities its
+`edgeone makers deploy --help` exposes.
 
 ## Project layout
 
@@ -304,7 +299,7 @@ The deploy command above does **not** pass `--platform`. That flag is only
 deployment attribution from the `makers-cli` skill, not a NestJS requirement;
 use the deploy command your host provides, and check
 `edgeone makers deploy --help` on the installed binary before relying on any
-flag. From `1.7.8-beta.3`, `-e preview` may be the first deployment; earlier
+flag. From `1.7.8`, `-e preview` may be the first deployment; earlier
 builds required a production deploy first.
 
 The preview domain printed after deployment requires authentication: open the

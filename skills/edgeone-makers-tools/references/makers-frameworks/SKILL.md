@@ -84,7 +84,7 @@ entry-file contract the builder must recognise — a wrong one serves silent 404
 | Vike | [references/vike.md](references/vike.md) |
 | Next.js | [references/nextjs.md](references/nextjs.md) |
 | Nuxt | [references/nuxt.md](references/nuxt.md) |
-| NestJS (Node Cloud Function, CLI `1.7.8-beta.2`+) | [references/nestjs.md](references/nestjs.md) |
+| NestJS (Node Cloud Function, CLI `1.7.8`+) | [references/nestjs.md](references/nestjs.md) |
 | Vite / React / Vue single-page app | [references/vite-spa.md](references/vite-spa.md) |
 | Hugo and other static site generators | [references/static-generators.md](references/static-generators.md) |
 | Anything else (Docusaurus, Angular, Gatsby, Hexo, Qwik, Remix, Solid) | [references/other-frameworks.md](references/other-frameworks.md) |
