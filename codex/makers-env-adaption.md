@@ -273,7 +273,7 @@ After verifying the target, start the original dev operation with env preservati
 |---------|---------|------|
 | EdgeOne CLI (all commands, including anonymous deploy / claim) | >= 1.7.7 | Unified execution baseline; verify installed capabilities and public release availability via makers-cli before running commands |
 | Next.js | 16.x | The framework adapter tracks new versions |
-| @edgeone/pages-blob | >= 0.0.14 | Older versions have known bugs |
+| @edgeone/pages-blob | >= 0.0.21 | Older versions have known bugs |
 
 Use `create-next-app@latest` rather than manually pinning an older version.
 
