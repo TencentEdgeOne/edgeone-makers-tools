@@ -21,7 +21,7 @@ metadata:
 
 # EdgeOne Makers Skills
 
-Before the first EdgeOne operation of a session, settle the execution backend once. If EdgeOne Makers MCP tools are already available in this session, use them for the actions they cover and keep the native CLI for actions without an equivalent tool; otherwise use the native CLI. A flow keeps one backend from its identity check to its result. Never install or reconfigure an MCP server in the middle of a task — a newly installed server loads only in a new session; finish the current task on the CLI and follow `references/makers-setup/SKILL.md` for the setup.
+Before the first EdgeOne operation of a session, settle the execution backend once. If EdgeOne Makers MCP tools are already available in this session, use them for the actions they cover and keep the native CLI for actions without an equivalent tool; otherwise use the native CLI (if it is not installed either, read `references/makers-cli/SKILL.md` for the version floor and installation before going on). Mixing the two for different actions in one flow is fine as long as both act on the same account and project. Never install or reconfigure an MCP server in the middle of a task — a newly installed server loads only in a new session; finish the current task on the CLI and follow `references/makers-setup/SKILL.md` for the setup.
 
 Executing any EdgeOne CLI command in this Skill requires CLI `>= 1.7.7`. Before execution, read `references/makers-cli/SKILL.md` for version/capability checks and release availability; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; MCP and expert teams are optional, not prerequisites.
 
@@ -43,7 +43,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | CLI command reference | references/makers-cli/SKILL.md |
 | Project structure / scaffolding | references/makers-recipes/SKILL.md |
 | Environment adaptation (WorkBuddy / sandbox / CI) | references/makers-env-adaption/SKILL.md |
-| First-time connection — check what is installed, install the plugin (skills + MCP), and work in the session before MCP tools appear | references/makers-setup/SKILL.md |
+| First-time connection — check what is installed, choose an install path (plugin first, then Skills only), and work in the session before MCP tools appear | references/makers-setup/SKILL.md |
 
 ⚠️ Only read the Skill relevant to the current task. Do not load all skills at once.
 

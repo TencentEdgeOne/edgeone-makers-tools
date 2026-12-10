@@ -29,7 +29,7 @@ Connect an agent to EdgeOne Makers once; later sessions only need the backend pr
 ## Iron rules
 
 1. **Never stall on a restart.** An MCP server that was just installed loads only in a new session. Configure it for the next session, then finish the user's task now on the CLI. Do not restart, reload or re-probe in a loop.
-2. **One backend per flow.** Pick MCP or the CLI before the identity check and keep it until the result. MCP authorization and CLI login are separate states and may belong to different accounts; switching mid-flow can send one task to two targets.
+2. **One identity and target per flow.** MCP authorization and CLI login are separate states and may belong to different accounts. Establish the identity and target once at the start; when MCP and the CLI share a flow, confirm both act on the same account and project before the first write, or one task can land on two targets.
 3. **Prefer an installer to hand-written MCP config.** Use the plugin, then a Skills-only install, and write MCP JSON by hand only when the host supports neither.
 4. **One path per host.** Do not stack the plugin, a hand-written MCP entry and a host connector for the same server.
 5. **No secrets in MCP config or in chat.** Keep tokens out of `mcp.json`; ask the user to complete authorization in the browser. Never print a token value.
@@ -58,10 +58,10 @@ A login failure of the CLI is not proof that MCP is missing, and a configured MC
 
 ```
 Are EdgeOne Makers MCP tools available in this session?
-├── Yes, and a read-only call succeeds → MCP path (use CLI only for actions without an equivalent tool)
+├── Yes, and `account_info` succeeds → MCP path (use the CLI only for actions without an equivalent tool)
 ├── Yes, but calls fail after one verify attempt → CLI path; report the error; do not reinstall
 └── No
-    ├── Nothing configured → ask which path the user wants, install it, then CLI path this session
+    ├── Nothing configured → offer three paths: the plugin (Skills + MCP), Skills only with MCP configured separately, or the CLI alone for now; install the chosen one, then CLI path this session
     └── Configured (installed or connected earlier) → expected in the first session: CLI path this session
 After the user starts a new session → probe again and use the MCP path when it works
 ```
@@ -76,7 +76,7 @@ After the user starts a new session → probe again and use the MCP path when it
 
 | Situation | Do | Do not |
 |---|---|---|
-| Nothing is configured | Ask the user which path they want, then install it the way the host supports: on a host with a plugin installer, install the plugin (this repository is one: root `plugin.json` plus `mcp.json`, so Skills and MCP arrive together); otherwise install Skills with the command documented in the repository README and configure MCP separately; then continue on the CLI. When the host restricts installs, direct the user to the official setup documentation instead of installing through the agent | Installing without consent |
+| Nothing is configured | Offer three paths — the plugin, Skills only with MCP configured separately, or the CLI alone for now — and install the one the user chooses, the way the host supports: on a host with a plugin installer, install the plugin (this repository is one: root `plugin.json` plus `mcp.json`, so Skills and MCP arrive together); otherwise install Skills with the command documented in the repository README and configure MCP separately; then continue on the CLI. When the host restricts installs, direct the user to the official setup documentation instead of installing through the agent | Installing without consent |
 | Installed or connected earlier, tools not visible | Expected. Tell the user once that MCP is configured and loads in the next session, then finish the task on the CLI | Restarting, reloading or re-probing repeatedly |
 | Tools visible, calls fail | Verify once, keep the concrete error code or message, continue on the CLI if it is usable | Reinstalling, editing the config or guessing a fix |
 
