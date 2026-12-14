@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"vite build","dev":"vite"},"dependencies":{"@vercel/blob":"1.1.1","@vercel/functions":"2.2.12","express":"4.21.2"},"devDependencies":{"vite":"6.3.5"}}

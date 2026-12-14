@@ -150,7 +150,7 @@ Native `@openai/agents` (Python) uses `Agent` + `Runner.run()`. On Makers:
 - Stream via `ctx.utils.stream_sse(gen())`, mapping `output_text_delta` → `ai_response`, `tool_called` → `tool_call`
 - `buildCommand: ""`, `outputDirectory: ""`
 
-See [makers-agents python-frameworks/openai-agents.md](../../makers-agents/references/python-frameworks/openai-agents.md).
+See [platform index: python-frameworks/openai-agents](../SKILL.md#platform-contracts).
 
 ---
 

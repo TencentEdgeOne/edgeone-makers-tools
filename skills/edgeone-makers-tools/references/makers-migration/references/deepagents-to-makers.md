@@ -142,7 +142,7 @@ Same `createDeepAgent({ model, systemPrompt, tools, maxTurns })` API. On Makers:
 - Stream via `ctx.utils.stream_sse(gen())`
 - `buildCommand: ""`, `outputDirectory: ""`
 
-See [makers-agents python-frameworks/deepagents.md](../../makers-agents/references/python-frameworks/deepagents.md).
+See [platform index: python-frameworks/deepagents](../SKILL.md#platform-contracts).
 
 ---
 

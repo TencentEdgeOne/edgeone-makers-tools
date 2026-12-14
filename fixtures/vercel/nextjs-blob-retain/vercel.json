@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","regions":["hnd1"],"crons":[{"path":"/api/nightly","schedule":"0 0 * * *"}],"headers":[{"source":"/api/:path*","headers":[{"key":"X-Test","value":"fixture"}]}]}

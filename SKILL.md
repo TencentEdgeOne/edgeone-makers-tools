@@ -8,7 +8,7 @@ license: MIT
 description: >-
   EdgeOne Makers 全栈开发技能包 —— 涵盖 AI Agent 开发（DeepAgents、LangGraph、
   Claude SDK、OpenAI Agents、CrewAI）、云函数（Node.js/Go/Python）、边缘函数、
-  KV 存储、中间件及快速部署，帮助 AI 编程助手准确高效地在 EdgeOne 平台上构建和发布应用。
+  KV 存储、中间件、Vercel 应用迁移及快速部署，帮助 AI 编程助手准确高效地在 EdgeOne 平台上构建和发布应用。
 metadata:
   author: edgeone
   version: "2.4.0"
@@ -22,6 +22,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 |------|------|
 | Web framework support — which adapter, build output, 404, and unsupported features (Next.js, Nuxt, Astro, SvelteKit, React Router, TanStack Start, Vike, Vite, Hugo) | skills/edgeone-makers-tools/references/makers-frameworks/SKILL.md |
 | AI Agent development (DeepAgents, LangGraph, Claude SDK, OpenAI Agents, CrewAI) | skills/edgeone-makers-tools/references/makers-agents/SKILL.md |
+| Migrate a Vercel application or existing AI agent project to Makers | skills/edgeone-makers-tools/references/makers-migration/SKILL.md |
 | Deploy project to EdgeOne | skills/edgeone-makers-tools/references/makers-deploy/SKILL.md |
 | Edge Functions (V8 lightweight functions) | skills/edgeone-makers-tools/references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | skills/edgeone-makers-tools/references/makers-cloud-functions/SKILL.md |

@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"next build","dev":"next dev"},"dependencies":{"next":"15.5.9","react":"19.1.0","react-dom":"19.1.0","@vercel/blob":"1.1.1"}}

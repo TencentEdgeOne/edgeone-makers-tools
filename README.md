@@ -46,7 +46,7 @@ The single `edgeone-makers-tools` skill routes to these capabilities (each lives
 | `makers-middleware` | Middleware (auth, rewrites, routing) |
 | `makers-cli` | CLI command reference |
 | `makers-recipes` | Project structure templates & scaffolding |
-| `makers-migration` | Migrate existing agent projects to EdgeOne Makers |
+| `makers-migration` | Vercel applications and existing AI agent projects: read-only scan, plan confirmation, migration and verification |
 | `makers-env-adaption` | Environment adaptation (WorkBuddy / sandbox / CI) |
 
 ## Usage Examples
@@ -60,6 +60,16 @@ Deploy my project to EdgeOne
 ```
 Deploy this Next.js project and give me the preview URL
 ```
+
+**Vercel migration:**
+
+```
+Migrate this Vercel project to EdgeOne Makers and verify a preview
+```
+
+The migration first inventories Vercel features without changing files, then applies
+the confirmed plan. Blob data copy is generated for the user to run; unsupported
+features and pending decisions remain visible in the migration report.
 
 **Development:**
 
@@ -119,7 +129,7 @@ skills/
         ├── makers-middleware/       # Request interception
         ├── makers-cli/              # CLI commands
         ├── makers-recipes/          # Project templates
-        ├── makers-migration/        # Migrate existing agent projects
+        ├── makers-migration/        # Shared entry; Vercel and Agent reference flows
         └── makers-env-adaption/     # Sandbox / WorkBuddy / CI adaptation
 ```
 

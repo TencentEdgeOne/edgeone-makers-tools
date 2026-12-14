@@ -9,6 +9,7 @@ description: >-
   develops, scaffolds, or deploys anything on EdgeOne Makers / EdgeOne Pages: AI agents
   (DeepAgents, LangGraph, CrewAI, OpenAI/Claude SDK), Cloud Functions (Node/Go/Python),
   Edge Functions (V8), KV + Blob storage, middleware, CLI usage, project scaffolding,
+  Vercel application migration ("Vercel to EdgeOne", "从 Vercel 迁移"),
   and — importantly — persisting dynamic site data (messages, uploads, votes, save-state)
   where there is NO managed database, so Blob is used as the backend. Also trigger on
   "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
@@ -30,7 +31,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 |------|------|
 | Web framework support — which adapter, build output, 404, and unsupported features (Next.js, Nuxt, Astro, SvelteKit, React Router, TanStack Start, Vike, Vite, Hugo) | references/makers-frameworks/SKILL.md |
 | AI Agent development (DeepAgents, LangGraph, Claude SDK, OpenAI Agents, CrewAI) | references/makers-agents/SKILL.md |
-| Migrate an existing agent project to EdgeOne Makers | references/makers-migration/SKILL.md |
+| Migrate a Vercel application or existing AI agent project to Makers | references/makers-migration/SKILL.md |
 | Deploy project to EdgeOne | references/makers-deploy/SKILL.md |
 | Edge Functions (V8 lightweight functions) | references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | references/makers-cloud-functions/SKILL.md |
