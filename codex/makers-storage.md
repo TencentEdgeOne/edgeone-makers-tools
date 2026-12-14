@@ -15,7 +15,7 @@ metadata:
 
 # EdgeOne Makers Storage
 
-> 🗄️ **There is NO managed database on this platform** — no SQL, no MongoDB, no Prisma, no ORM. Do **not** reach for `sqlite`, `pg`, `mysql`, `mongodb`, or an in-memory array (it resets on every cold start / redeploy). **Blob IS your database.** Any dynamic data a generated site needs to persist — guestbook messages, uploaded drawings, votes, leaderboards, per-user save state, form submissions — is modeled as Blob keys. Model your "tables" as **key prefixes** (`messages/<id>.json`, `users/<uid>.json`). See [references/blob.md](../skills/edgeone-makers-tools/references/makers-storage/references/blob.md) → "Blob as your backend".
+> 🗄️ **Blob is not a relational database.** Do **not** reach for `sqlite`, `mysql`, `mongodb`, or an in-memory array (it resets on every cold start / redeploy). When a site needs tables, filtering, joins, transactions, or per-user row isolation, use **EdgeOne Makers PostgreSQL** — see [../makers-database/SKILL.md](../skills/edgeone-makers-tools/references/makers-database/SKILL.md). When the data is files, uploads, or blob-shaped records, **Blob IS your backend**: model your "tables" as **key prefixes** (`messages/<id>.json`, `users/<uid>.json`). See [references/blob.md](../skills/edgeone-makers-tools/references/makers-storage/references/blob.md) → "Blob as your backend".
 
 > ⚠️ **Local dev does NOT always require login.** `edgeone makers dev` runs without authentication for **pure-static** previews. Login only becomes necessary through this chain: **using Blob ⇒ the project must be `link`ed ⇒ linking requires a logged-in account first.** So if (and only if) dev/deploy must read/write **Blob** (or any credentialed backend), run `edgeone login` (browser) or pass `-t <token>` before linking/starting dev. **If your site has no backend, skip login and just run `edgeone makers dev`.** See also makers-env-adaption (Login authentication + Project linking).
 >
@@ -34,12 +34,14 @@ EdgeOne Makers provides two storage services. **Choose based on your runtime and
 
 ```
 Need to persist anything (records, lists, counters, uploads, save state)?
+├─ Tables, joins, transactions, or per-user row isolation?
+│   → PostgreSQL (@edgeone/makers-pg)           → read ../makers-database/SKILL.md
 ├─ Edge Function (V8 runtime, no npm)?
 │   → KV Storage (global variable)           → read references/kv.md
 └─ Cloud Function (Node.js, has npm)?  ← default for any real backend
     ├─ Files / images / large objects?
     │   → Blob Storage                       → read references/blob.md
-    └─ Structured data (records, lists, counters, per-user state)?
+    └─ Blob-shaped structured data (records, lists, counters, per-user state)?
         → Blob with setJSON / key prefixes   → read references/blob.md
 ```
 

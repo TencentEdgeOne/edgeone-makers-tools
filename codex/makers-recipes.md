@@ -44,11 +44,11 @@ const res = await fetch('/api/users');
 const users = await res.json();
 ```
 
-> 💾 **Where does the data live?** This platform has **no database**. The API skeletons above return empty data — to actually persist records, uploads, votes, or per-user state, back them with **Blob**. See the recipe below and [makers-storage → Blob as your backend](../skills/edgeone-makers-tools/references/makers-storage/references/blob.md).
+> 💾 **Where does the data live?** The API skeletons above return empty data — to actually persist records, uploads, votes, or per-user state, back them with **Blob**. See the recipe below and [makers-storage → Blob as your backend](../skills/edgeone-makers-tools/references/makers-storage/references/blob.md). For data that needs tables, joins, or per-user row isolation, use PostgreSQL instead — see [../makers-database/SKILL.md](../skills/edgeone-makers-tools/references/makers-database/SKILL.md).
 
 ## Dynamic site with Blob persistence (guestbook / gallery / voting / save-state)
 
-The default shape for any generated site that needs a real backend but no relational data. Frontend → Cloud Function → Blob. No DB, no console setup.
+The default shape for any generated site that needs a real backend but no relational data. Frontend → Cloud Function → Blob. No console setup.
 
 ```
 my-app/

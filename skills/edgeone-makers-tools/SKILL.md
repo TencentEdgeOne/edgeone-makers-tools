@@ -8,10 +8,11 @@ description: >-
   storing data, and deploying on Tencent EdgeOne Makers. Trigger whenever the user
   develops, scaffolds, or deploys anything on EdgeOne Makers / EdgeOne Pages: AI agents
   (DeepAgents, LangGraph, CrewAI, OpenAI/Claude SDK), Cloud Functions (Node/Go/Python),
-  Edge Functions (V8), KV + Blob storage, middleware, CLI usage, project scaffolding,
-  and — importantly — persisting dynamic site data (messages, uploads, votes, save-state)
-  where there is NO managed database, so Blob is used as the backend. Also trigger on
-  "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
+  Edge Functions (V8), KV + Blob storage, PostgreSQL (managed relational database),
+  middleware, CLI usage, project scaffolding, and — importantly — persisting dynamic
+  site data (messages, uploads, votes, save-state): PostgreSQL for structured rows,
+  Blob for files and blob-shaped data when there is no managed PostgreSQL binding.
+  Also trigger on "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
   read only the sub-skill relevant to the current task, never all of them at once.
 metadata:
   author: edgeone
@@ -35,7 +36,8 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | Edge Functions (V8 lightweight functions) | references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | references/makers-cloud-functions/SKILL.md |
 | KV + Blob Storage | references/makers-storage/SKILL.md |
-| Persist dynamic data for a site (messages, uploads, votes, save-state) — **no database; use Blob** | references/makers-storage/SKILL.md |
+| PostgreSQL — tables, joins, transactions, per-user row isolation: `@edgeone/makers-pg`, GRANT + RLS, SQL migrations | references/makers-database/SKILL.md |
+| Persist dynamic data for a site (messages, uploads, votes, save-state) — structured rows with relations or per-user access → PostgreSQL; files and blob-shaped data → Blob | references/makers-storage/SKILL.md |
 | Middleware (auth, rewrites, routing) | references/makers-middleware/SKILL.md |
 | CLI command reference | references/makers-cli/SKILL.md |
 | Project structure / scaffolding | references/makers-recipes/SKILL.md |
