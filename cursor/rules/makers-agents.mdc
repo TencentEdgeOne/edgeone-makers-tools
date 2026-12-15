@@ -258,7 +258,7 @@ Need a sandbox to run code, process uploaded files, or use MCP tools?
 
 ### Install the EdgeOne CLI
 
-Ask the user for consent first, then install the pinned version:
+If the CLI is missing or below `1.7.7`, install the pinned version:
 
 ```bash
 npm install -g edgeone@1.7.7

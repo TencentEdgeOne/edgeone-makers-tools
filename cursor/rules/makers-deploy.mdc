@@ -128,7 +128,7 @@ cat .edgeone/project.json 2>/dev/null
 
 ## Install CLI
 
-Ask the user for consent before any global install, then install the pinned version:
+If the CLI is missing or below `1.7.7`, install the pinned version:
 
 ```bash
 npm install -g edgeone@1.7.7
@@ -404,8 +404,8 @@ https://console.cloud.tencent.com/edgeone/pages/project/pages-xxxxxxxx/deploymen
 
 | Error | Solution |
 |-------|----------|
-| `command not found: edgeone` | Ask for consent, then run `npm install -g edgeone@1.7.7` |
-| CLI version < 1.7.7 | Ask for consent, then upgrade with `npm install -g edgeone@1.7.7` and verify. If the required release is not available yet, report it and stop rather than repeatedly installing or continuing with old commands |
+| `command not found: edgeone` | Install with `npm install -g edgeone@1.7.7` |
+| CLI version < 1.7.7 | Upgrade with `npm install -g edgeone@1.7.7` and verify. If the required release is not available yet, report it and stop rather than repeatedly installing or continuing with old commands |
 | Required workspace/JSON/link/anonymous flags missing | Verify the actual binary path and installed package version; this Skill requires CLI ≥ 1.7.7 with those capabilities. An unavailable public release is not solved by repeated installs, legacy flags or token fallbacks |
 | Browser does not open during login | Display the original waiting link and verify whether CLI or host owns browser opening; do not start a second login solely on elapsed time |
 | Explicit authenticated=false / legacy text "not authenticated" | Complete supported agent login; exit 1 alone is not proof of missing credentials |

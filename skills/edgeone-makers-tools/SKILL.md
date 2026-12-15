@@ -8,7 +8,8 @@ description: >-
   storing data, and deploying on Tencent EdgeOne Makers. Trigger whenever the user
   develops, scaffolds, or deploys anything on EdgeOne Makers / EdgeOne Pages: AI agents
   (DeepAgents, LangGraph, CrewAI, OpenAI/Claude SDK), Cloud Functions (Node/Go/Python),
-  Edge Functions (V8), KV + Blob storage, PostgreSQL (managed relational database),
+  Edge Functions (V8), KV + Blob storage, PostgreSQL (managed relational database —
+  including "create a database", "bind a database", "run SQL", "建库" through the `makers db` CLI),
   middleware, CLI usage, project scaffolding, and — importantly — persisting dynamic
   site data (messages, uploads, votes, save-state): PostgreSQL for structured rows,
   Blob for files and blob-shaped data when there is no managed PostgreSQL binding.
@@ -21,7 +22,7 @@ metadata:
 
 # EdgeOne Makers Skills
 
-Executing any EdgeOne CLI command in this Skill requires CLI `>= 1.7.7`. Before execution, read `references/makers-cli/SKILL.md` for version/capability checks and release availability; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; MCP and expert teams are optional, not prerequisites.
+Executing any EdgeOne CLI command in this Skill requires CLI `>= 1.7.7`. Before execution, read `references/makers-cli/SKILL.md` for version/capability checks and release availability; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; MCP and expert teams are optional, not prerequisites. Database commands are different: they run through the separate `makers` CLI (package `@edgeone/makers`), which has its own install and check — see `references/makers-database/references/cli.md`.
 
 Before any CLI deployment, follow `references/makers-cli/SKILL.md#deployment-platform-attribution`: verify deploy help exposes `--platform`, then pass the confirmed host label (or `skill-unknown`) on every deployment. Do not infer the host from a model or SDK; keep the legacy interaction marker separate from attribution.
 
@@ -36,7 +37,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | Edge Functions (V8 lightweight functions) | references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | references/makers-cloud-functions/SKILL.md |
 | KV + Blob Storage | references/makers-storage/SKILL.md |
-| PostgreSQL — tables, joins, transactions, per-user row isolation: `@edgeone/makers-pg`, GRANT + RLS, SQL migrations | references/makers-database/SKILL.md |
+| PostgreSQL — create, bind, inspect, or delete a database and run SQL with `makers db`; tables, joins, transactions, per-user row isolation: `@edgeone/makers-pg`, GRANT + RLS, SQL migrations | references/makers-database/SKILL.md |
 | Persist dynamic data for a site (messages, uploads, votes, save-state) — structured rows with relations or per-user access → PostgreSQL; files and blob-shaped data → Blob | references/makers-storage/SKILL.md |
 | Middleware (auth, rewrites, routing) | references/makers-middleware/SKILL.md |
 | CLI command reference | references/makers-cli/SKILL.md |

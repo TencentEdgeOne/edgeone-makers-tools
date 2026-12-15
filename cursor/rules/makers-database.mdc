@@ -2,9 +2,11 @@
 name: edgeone-makers-database
 description: >-
   EdgeOne Makers PostgreSQL — the managed relational database (Beta). Use when an app
-  needs tables with filtering, sorting, joins, transactions, or per-user row isolation:
-  creating and binding a database, the @edgeone/makers-pg SDK, GRANT + row-level
-  security (RLS), user tokens, deploy-time SQL migrations, quotas, and error codes.
+  needs tables with filtering, sorting, joins, transactions, or per-user row isolation,
+  or when the user asks to create, bind, inspect, or delete a database or run SQL from a
+  conversation: the `makers db` CLI commands, creating and binding a database, the
+  @edgeone/makers-pg SDK, GRANT + row-level security (RLS), user tokens, SQL migrations,
+  quotas, and error codes.
 pathPatterns:
   - cloud-functions/**
   - db/migrations/**
@@ -13,6 +15,8 @@ validate:
     message: "A framework-public variable that holds *_SECRET_KEY ships the database private key to the browser. Bind with a neutral prefix such as MY_PG and expose only *_URL and *_PUBLISHABLE_KEY. See makers-database/references/setup.md."
   - pattern: "\\.from\\(\\s*[\"'](?:public|private)\\."
     message: "from() takes a bare public table name such as from(\"notes\"); a schema-qualified name fails locally with RESOURCE_NOT_EXPOSED. See makers-database/references/sdk.md."
+  - pattern: "makers\\s+db\\s+credential\\b[^\\n|>]*--json|--json[^\\n|>]*makers\\s+db\\s+credential\\b"
+    message: "db credential --json prints the private key sk_ in plain text on stdout. Pipe it straight into .env.local instead of letting it reach the transcript. See makers-database/references/cli.md."
 metadata:
   author: edgeone
   version: "1.0.0"
@@ -33,6 +37,8 @@ EdgeOne Makers PostgreSQL is a **managed relational database** (Beta) for struct
 > ⛔ **No direct connections.** Tools that need a TCP Postgres connection (`pg`, Prisma, Drizzle, TypeORM, `psql`) cannot reach this database. Use `@edgeone/makers-pg` (JavaScript / TypeScript) or call the PostgREST-compatible HTTPS Data API directly.
 >
 > ⚠️ **Binding changes need a redeploy.** `<PREFIX>_URL`, `<PREFIX>_PUBLISHABLE_KEY`, and `<PREFIX>_SECRET_KEY` are injected on the project's **next deploy**. After binding, unbinding, or changing the prefix, redeploy — "env variable is undefined" in a function almost always means this step was skipped.
+>
+> 🖥️ **IRON RULE — manage databases through the `makers db` CLI, not the console.** When the user asks to create, bind, inspect, or delete a database or to run SQL, use `makers db …` so the work happens in the conversation. Pass `--json` on every command, run `delete` / `unbind` / `rotate` / `rebind` only after the user agrees in chat (they also need `--yes`), never add `--all` unasked, and never let the output of `db credential` reach the chat. Details: [references/cli.md](../../skills/edgeone-makers-tools/references/makers-database/references/cli.md).
 
 ## Choose the right store
 
@@ -46,7 +52,7 @@ EdgeOne Makers PostgreSQL is a **managed relational database** (Beta) for struct
 | | PostgreSQL | KV | Blob |
 |---|---|---|---|
 | Runtime | Cloud Functions and browser (recommended) | Edge Functions only | Edge Functions / Cloud Functions |
-| Access | Console create → bind project → `@edgeone/makers-pg` or HTTPS Data API | Global variable bound by name | `@edgeone/pages-blob` |
+| Access | `makers db create` → `makers db bind` (or the console) → `@edgeone/makers-pg` or HTTPS Data API | Global variable bound by name | `@edgeone/pages-blob` |
 | Consistency | Strong (transactions + RLS) | Eventually consistent (edge cache up to 60 s) | Eventual by default; `consistency: "strong"` per read |
 
 ## Quick start
@@ -91,10 +97,24 @@ export async function onRequest({ env }) {
 
 `GET /api/notes` returning the three sample rows means the binding works.
 
+## Same steps from the command line
+
+The `makers` CLI (package `@edgeone/makers`) does all of it without the console. Check it first: `makers db --help` must list `create`, `sql`, and `bind`, and `makers login` must be done.
+
+```bash
+makers db create notes --database-region ap-singapore --json
+makers db detail <db> --json            # wait for Status: READY
+makers db sql <db> -c "CREATE TABLE IF NOT EXISTS public.notes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())" --json
+makers db bind <db> --alias MY_PG --json  # uses the project linked in this directory
+```
+
+Then redeploy the project so the three variables are injected. The full command table, the agent rules, and the error codes are in [references/cli.md](../../skills/edgeone-makers-tools/references/makers-database/references/cli.md).
+
 ## Routing
 
 | Task | Read |
 |------|------|
+| `makers db` commands: create, bind, run SQL, credentials, destructive commands, CLI error codes | [references/cli.md](../../skills/edgeone-makers-tools/references/makers-database/references/cli.md) |
 | Create a database, bind a project, env variables, local dev, console pages | [references/setup.md](../../skills/edgeone-makers-tools/references/makers-database/references/setup.md) |
 | `createClient`, query builders, filters, insert/update/delete/upsert, `rpc()`, user tokens, error codes | [references/sdk.md](../../skills/edgeone-makers-tools/references/makers-database/references/sdk.md) |
 | Identities, `GRANT`, RLS policies, user login, per-user data isolation | [references/permissions-and-rls.md](../../skills/edgeone-makers-tools/references/makers-database/references/permissions-and-rls.md) |

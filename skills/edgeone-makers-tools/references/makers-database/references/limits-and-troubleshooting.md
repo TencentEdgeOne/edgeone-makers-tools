@@ -54,7 +54,7 @@ Database detail → 「⋯」 → 「重置私钥」. The old key stops working 
 
 **Writes return `429 DATABASE_STORAGE_FULL`.**
 
-The database is read-only until space is freed. In the SQL editor, run `TRUNCATE` or `DROP` **on its own** — not combined with other statements in the same run. `DELETE` only marks rows as deleted and does not free disk space immediately. Writes resume automatically within about 5 minutes of storage dropping below the limit.
+The database is read-only until space is freed. In the SQL editor, or with `makers db sql <db> -c "TRUNCATE public.<table>" --json`, run `TRUNCATE` or `DROP` **on its own** — not combined with other statements in the same run. `DELETE` only marks rows as deleted and does not free disk space immediately. Writes resume automatically within about 5 minutes of storage dropping below the limit.
 
 **The database stopped answering after a quiet period (Free plan).**
 
@@ -77,4 +77,4 @@ It cannot be. Deletion removes all data, invalidates both keys immediately, and 
 | `DATABASE_STORAGE_FULL` | 429 | Storage limit reached; database is read-only |
 | `DATABASE_UNAVAILABLE` | 503 / network | Service temporarily unreachable |
 
-The SDK also fails some calls locally before sending a request — `FILTER_REQUIRED`, `RESOURCE_NOT_EXPOSED`, and the `accessToken()` validation codes. The full table is in [sdk.md](sdk.md#error-handling).
+The SDK also fails some calls locally before sending a request — `FILTER_REQUIRED`, `RESOURCE_NOT_EXPOSED`, and the `accessToken()` validation codes. The full table is in [sdk.md](sdk.md#error-handling). Errors from the `makers db` CLI (`WORKSPACE_REQUIRED`, `CONFIRMATION_REQUIRED`, `ALREADY_BOUND`, `NOT_BOUND`, …) are listed in [cli.md](cli.md#output-and-error-shape).

@@ -6,6 +6,7 @@
 - [Deploy-time migrations](#deploy-time-migrations)
 - [Writing idempotent migrations](#writing-idempotent-migrations)
 - [Template](#template)
+- [Applying a file with the CLI](#applying-a-file-with-the-cli)
 - [Console SQL editor](#console-sql-editor)
 - [Scripts and CI](#scripts-and-ci)
 
@@ -14,10 +15,11 @@
 | Method | When to use |
 |--------|-------------|
 | **Deploy-time migrations** — `edgeone.json` + `db/migrations/*.sql` | Schema that belongs to the project and must exist in every environment it is deployed to. The default for generated apps. |
-| **Console SQL editor** | One-off changes, data fixes, and exploring what each identity can see. |
-| **Control-plane API** — `ExecuteDatabaseStatement` | Schema changes driven from a script or CI pipeline outside the deploy. |
+| **`makers db sql`** — the `makers` CLI | Applying or re-applying a file, ad-hoc schema changes, and data fixes from a conversation or script. See [cli.md](cli.md). |
+| **Console SQL editor** | One-off changes in the browser and exploring what each identity can see. |
+| **Control-plane API** — `ExecuteDatabaseStatement` | Pipelines that cannot install the CLI; also reachable as `makers api ExecuteDatabaseStatement`. |
 
-All three run as the **database owner**: grants and RLS do not restrict them.
+All of them run as the **database owner**: grants and RLS do not restrict them.
 
 ## Deploy-time migrations
 
@@ -89,6 +91,16 @@ with check (author_id = auth.uid());
 
 For the policies that restrict update and delete to the author, and for a server-only credentials table, see [permissions-and-rls.md](permissions-and-rls.md) and the [guestbook example](https://github.com/TencentEdgeOne/makers-pg-example).
 
+## Applying a file with the CLI
+
+With the `makers` CLI, a migration file can be applied at any time from the project directory:
+
+```bash
+makers db sql <db> -f db/migrations/0001_init.sql --json
+```
+
+The CLI splits the file on `;` (ignoring semicolons inside strings, quoted identifiers, dollar-quoted function bodies, and comments) and sends the statements **one by one, with no transaction around them**. If a statement fails, the command stops and reports how many statements already ran; those earlier statements stay applied. That is the second reason migration files must be safe to run twice. An `UPDATE` or `DELETE` without `WHERE` is refused unless `--all` is passed. The full behavior is in [cli.md](cli.md).
+
 ## Console SQL editor
 
 Open the database → 「SQL 编辑器」, paste the SQL, and click 「运行」. Built-in templates live under 「参考 → 模板 → 入门」 and 「参考 → 模板 → 权限与 RLS」 — for example 「创建表」 and 「向浏览器开放只读」.
@@ -104,4 +116,4 @@ The editor keeps the last 20 statements run on the machine. Because it runs as t
 
 ## Scripts and CI
 
-The control-plane API can execute SQL through `ExecuteDatabaseStatement`, which makes it suitable for pipelines that do not deploy through the platform. The request and response formats are listed with the other 「数据库相关接口」 in the [Makers API reference](https://makers.edgeone.link/document/makers-api).
+In a pipeline that has the `makers` CLI, apply the files with `makers db sql <db> -f <file> --json` after the database is `READY`. Without the CLI, the control-plane API can execute SQL through `ExecuteDatabaseStatement`. The request and response formats are listed with the other 「数据库相关接口」 in the [Makers API reference](https://makers.edgeone.link/document/makers-api).

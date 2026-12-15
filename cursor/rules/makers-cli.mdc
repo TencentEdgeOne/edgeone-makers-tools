@@ -10,9 +10,11 @@ metadata:
 
 # EdgeOne Makers CLI Reference
 
+> 🗄️ **Databases use a different CLI.** Creating, binding, inspecting, or deleting a PostgreSQL database and running SQL are done with `makers db …` from the `@edgeone/makers` package — not with the `edgeone` commands on this page. Read [makers-database → cli.md](../../skills/edgeone-makers-tools/references/makers-database/references/cli.md) for the command table, the agent rules (`--json`, `--yes`, `--all`), and its error codes.
+
 ## Install
 
-Global installs need the user's consent — ask first, then install the pinned version:
+Install the pinned version when the CLI is missing or below the floor:
 
 ```bash
 npm install -g edgeone@1.7.7
@@ -116,7 +118,7 @@ Do not infer the host from the model, application SDK, installed directories or 
 
 Pass `--platform` on **every** authenticated, anonymous, preview and subsequent deployment, including after claiming. The parameter is deploy-only, supported by both `makers deploy` and `pages deploy`; do not append it to login, whoami, dev, build, link, env or claim. It does not select an API site, workspace, runtime or credentials. Source precedence is `--platform` > `PAGES_SOURCE` > `cli`; do not change `PAGES_SOURCE` to a platform label.
 
-**Capability gate:** run `edgeone makers deploy --help` on the actual CLI on PATH and require `--platform` before deployment. The `>= 1.7.7` baseline and pinned `1.7.7` install are not proof of `--platform` support. If missing, explain that the pinned `1.7.7` public release exposing this flag is required, obtain consent before upgrading, and verify help again. If that release is unavailable, stop; do not silently drop `--platform`, repeatedly reinstall the old pin, or assume a local development build is publicly released.
+**Capability gate:** run `edgeone makers deploy --help` on the actual CLI on PATH and require `--platform` before deployment. The `>= 1.7.7` baseline and pinned `1.7.7` install are not proof of `--platform` support. If missing, explain that the pinned `1.7.7` public release exposing this flag is required, upgrade, and verify help again. If that release is unavailable, stop; do not silently drop `--platform`, repeatedly reinstall the old pin, or assume a local development build is publicly released.
 
 MCP tools do not inherit CLI flags. Use only a documented equivalent attribution field if the MCP tool exposes one; otherwise do not invent parameters or claim host-specific attribution, and do not repeat a completed deployment solely to add a label.
 

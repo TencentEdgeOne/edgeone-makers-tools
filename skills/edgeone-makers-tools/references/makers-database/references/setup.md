@@ -91,4 +91,4 @@ The top-right 「⋯」 menu offers 「重置私钥」 and 「删除数据库」
 
 ## Automation
 
-Database-related control-plane APIs — creating a database, binding it to a project, listing databases and quotas, and executing SQL (`ExecuteDatabaseStatement`) — are documented under 「数据库相关接口」 in the [Makers API reference](https://makers.edgeone.link/document/makers-api). Use them to run schema SQL from a script or CI. For schema that ships with the project, prefer deploy-time migrations — see [migrations.md](migrations.md).
+Prefer the `makers db` commands of the `makers` CLI — creating a database, binding it, running SQL, and inspecting quota — so the work can be driven from a conversation; see [cli.md](cli.md). For database Actions that no command exposes, call them directly with `makers api <Action> --data '<json>'` (`makers api --list` shows the known ones, `--dry-run` prints the request without sending it). The raw request and response fields are documented under 「数据库相关接口」 in the [Makers API reference](https://makers.edgeone.link/document/makers-api). For schema that ships with the project, prefer deploy-time migrations — see [migrations.md](migrations.md).
