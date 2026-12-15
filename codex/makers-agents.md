@@ -258,29 +258,11 @@ Need a sandbox to run code, process uploaded files, or use MCP tools?
 
 ### Install the EdgeOne CLI
 
-If the CLI is missing or below `1.7.7`, install the pinned version:
-
-```bash
-npm install -g edgeone@1.7.7
-```
-
-Verify: `edgeone -v`.
+See [makers-setup](../skills/edgeone-makers-tools/references/makers-setup/SKILL.md#install-the-cli) for installation, the `1.7.7` floor and capability checks.
 
 ### Set environment variable
 
-Before executing **any** `edgeone` CLI command (`makers init`, `makers dev`, `makers link`, `makers env pull`, etc.), set:
-
-```bash
-export PAGES_SOURCE=skills
-```
-
-Or prefix each command inline:
-
-```bash
-PAGES_SOURCE=skills edgeone makers dev
-```
-
-This tells the platform that the command was triggered from an AI skill context.
+Set `PAGES_SOURCE=skills` before any `edgeone` command ([makers-setup](../skills/edgeone-makers-tools/references/makers-setup/SKILL.md#set-the-environment-variable)); the commands below pass it inline.
 
 ### Local development
 

@@ -14,17 +14,7 @@ metadata:
 
 ## Install
 
-Install the pinned version when the CLI is missing or below the floor:
-
-```bash
-npm install -g edgeone@1.7.7
-```
-
-**This Skill requires CLI `>= 1.7.7` for every CLI execution flow**, including local dev, build, login, switching, linking, env, authenticated deployment and anonymous deployment / claim. Check `edgeone -v` before the first CLI operation and upgrade if lower. Writing code or reading guidance does not require installing/upgrading CLI; local previews do not require authentication unless they use credentialed services.
-
-**Release availability**: `1.7.7` is the public CLI baseline this Skill requires. If the pinned release is not yet available from the user's configured registry, stop and explain that the required release is unavailable; do not repeatedly install, silently continue with an older CLI, switch registries without consent, or assume a local development build is publicly released.
-
-Version alone is not proof of the invoked package's capabilities: verify the actual CLI on PATH. `login --help` must expose `--interaction`, `--workspace`, `--session`; explicit linking requires `makers link --help` with `--mode`, `link_existing`, `create_upload`, `--skip-env-sync`, `--expected-workspace`, and `--json`; `whoami --help` must expose `--json`. Missing capabilities after a reported version match require checking the installed package/path, not a legacy fallback, guessed flags or private credential files. An arbitrary exit 1 is never proof of missing login.
+Install and verify the CLI as described in [makers-setup](../skills/edgeone-makers-tools/references/makers-setup/SKILL.md): floor `>= 1.7.7` for every command, and stop if that release is not yet available — do not repeatedly install or continue on an older CLI. Writing code or reading guidance does not require installing it.
 
 ## Login, workspace switching and project targets
 
@@ -112,6 +102,7 @@ Before every CLI deployment, replace `<platform>` in the examples with a literal
 | Cursor | `skill-cursor` |
 | Codex | `skill-codex` |
 | CodeBuddy | `skill-codebuddy` |
+| Doubao (豆包) | `skill-doubao` |
 | Host not identified | `skill-unknown` |
 
 Do not infer the host from the model, application SDK, installed directories or tool names. SkillHub is a distribution channel, not a runtime host. Do not ask the user solely for attribution; use `skill-unknown` when the host is not explicitly identified. Never execute the literal `<platform>` placeholder.
@@ -120,17 +111,22 @@ Pass `--platform` on **every** authenticated, anonymous, preview and subsequent 
 
 **Capability gate:** run `edgeone makers deploy --help` on the actual CLI on PATH and require `--platform` before deployment. The `>= 1.7.7` baseline and pinned `1.7.7` install are not proof of `--platform` support. If missing, explain that the pinned `1.7.7` public release exposing this flag is required, upgrade, and verify help again. If that release is unavailable, stop; do not silently drop `--platform`, repeatedly reinstall the old pin, or assume a local development build is publicly released.
 
-MCP tools do not inherit CLI flags. Use only a documented equivalent attribution field if the MCP tool exposes one; otherwise do not invent parameters or claim host-specific attribution, and do not repeat a completed deployment solely to add a label.
+MCP tools do not inherit CLI flags; they take a separate `platform` field with their own labels. `create_project`, `deploy` and `complete_upload` document an optional `platform` field for the same purpose, under the same host rule: do not infer the host, and do not invent a field that the tool being called does not document.
+
+| Confirmed host | MCP platform label |
+|---|---|
+| WorkBuddy | `mcp-workbuddy` |
+| Doubao (豆包) | `mcp-doubao` |
+| Claude Code | `mcp-claude-code` |
+| Codex | `mcp-codex` |
+| Cursor | `mcp-cursor` |
+| CodeBuddy | `mcp-codebuddy` |
+
+Pass `platform` on every MCP call that documents it, and always on `create_project`: a project's source is recorded only when the project is created and cannot be added by a later deployment. Omit it when the host is not identified. CLI and MCP labels are not interchangeable: never pass a `skill-*` label to MCP or an `mcp-*` label to `--platform`. If the connected server's tool schema has no `platform`, do not invent parameters or claim host-specific attribution, and do not repeat a completed deployment solely to add a label.
 
 ## Environment Variable
 
-Keep this legacy marker for CLI interaction compatibility; the deployment label above is independent. Before any `edgeone` command, set:
-
-```bash
-export PAGES_SOURCE=skills
-```
-
-Or inline: `PAGES_SOURCE=skills edgeone makers dev`
+Set `PAGES_SOURCE=skills` before any `edgeone` command; see [makers-setup](../skills/edgeone-makers-tools/references/makers-setup/SKILL.md#set-the-environment-variable).
 
 ## Common Workflows
 

@@ -13,7 +13,8 @@ description: >-
   middleware, CLI usage, project scaffolding, and — importantly — persisting dynamic
   site data (messages, uploads, votes, save-state): PostgreSQL for structured rows,
   Blob for files and blob-shaped data when there is no managed PostgreSQL binding.
-  Also trigger on "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
+  Also trigger on "connect to EdgeOne Makers", "set up Makers MCP", "接入 EdgeOne", "连接 Makers MCP",
+  "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
   read only the sub-skill relevant to the current task, never all of them at once.
 metadata:
   author: edgeone
@@ -22,7 +23,9 @@ metadata:
 
 # EdgeOne Makers Skills
 
-Executing any EdgeOne CLI command in this Skill requires CLI `>= 1.7.7`. Before execution, read `references/makers-cli/SKILL.md` for version/capability checks and release availability; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; MCP and expert teams are optional, not prerequisites. Database commands are different: they run through the separate `makers` CLI (package `@edgeone/makers`), which has its own install and check — see `references/makers-database/references/cli.md`.
+**Read `references/makers-setup/SKILL.md` first, before any EdgeOne action in a session.** One look decides whether the session uses Makers MCP or the CLI: MCP when its tools are in the session or merely disabled in the host; otherwise the CLI, with no MCP check per task.
+
+Before the first CLI command, follow the same file to install and verify the CLI (floor `>= 1.7.7`) and set `PAGES_SOURCE=skills`; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; neither an MCP server nor an expert team is a prerequisite. Database commands are different: they run through the separate `makers` CLI (package `@edgeone/makers`), which has its own install and check — see `references/makers-database/references/cli.md`.
 
 Before any CLI deployment, follow `references/makers-cli/SKILL.md#deployment-platform-attribution`: verify deploy help exposes `--platform`, then pass the confirmed host label (or `skill-unknown`) on every deployment. Do not infer the host from a model or SDK; keep the legacy interaction marker separate from attribution.
 
@@ -30,6 +33,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 
 | Task | Read |
 |------|------|
+| Read first in every session: Makers MCP or the CLI, install the CLI, `PAGES_SOURCE`, MCP setup | references/makers-setup/SKILL.md |
 | Web framework support — which adapter, build output, 404, and unsupported features (Next.js, Nuxt, Astro, SvelteKit, React Router, TanStack Start, Vike, Vite, Hugo) | references/makers-frameworks/SKILL.md |
 | AI Agent development (DeepAgents, LangGraph, Claude SDK, OpenAI Agents, CrewAI) | references/makers-agents/SKILL.md |
 | Migrate an existing agent project to EdgeOne Makers | references/makers-migration/SKILL.md |
