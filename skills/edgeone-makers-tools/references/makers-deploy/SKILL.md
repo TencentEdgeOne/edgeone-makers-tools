@@ -31,6 +31,8 @@ metadata:
 
 Deploy any project to **EdgeOne Makers**.
 
+> **Start with [makers-setup](../makers-setup/SKILL.md)** before the first EdgeOne action: it decides whether this deployment goes through Makers MCP or the CLI, and how to install the CLI (floor `1.7.7`) when needed.
+
 ## ⛔ Critical Rules (never skip)
 
 1. **CLI version ≥ `1.7.7` for every CLI execution flow**, including authenticated and anonymous deployment / claim. Upgrade lower versions before commands, and verify the installed binary's capabilities via makers-setup. If the planned public release is not yet available, stop and report that instead of repeatedly installing or using old-version login/token fallbacks. Writing code alone does not require CLI installation.
