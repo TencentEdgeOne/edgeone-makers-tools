@@ -56,7 +56,7 @@ Credentials are managed by CLI or securely injected into the process environment
 
 | Action | Command |
 |--------|---------|
-| Install CLI | `npm install -g edgeone@1.7.7` (ask the user for consent first) |
+| Install CLI | `npm install -g edgeone@1.7.7` |
 | Check version | `edgeone -v` (require ≥ 1.7.7 for all CLI execution; if the public package is unavailable, stop and explain rather than retrying installs) |
 | Login (desktop, unknown target) | `edgeone login --interaction agent` |
 | Login (China, explicit site) | `edgeone login --site china --interaction agent` |

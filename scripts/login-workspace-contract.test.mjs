@@ -90,7 +90,7 @@ test('environment guidance shares the flow without forcing local login or cloud 
   assert.doesNotMatch(reference, /\]\(\.\.\/\.\.\/makers-cli/);
 });
 
-test('review compliance: pinned installs with consent, no silent credential writes, host tools only when available', () => {
+test('review compliance: pinned installs, no silent credential writes, host tools only when available', () => {
   const ref = (p) => readFileSync(path.join(root, 'skills/edgeone-makers-tools/references', p), 'utf8');
   const installDocs = [
     ref('makers-cli/SKILL.md'),
@@ -107,8 +107,6 @@ test('review compliance: pinned installs with consent, no silent credential writ
       assert.ok(/edgeone@1\.7\.7/.test(cmd), cmd);
     }
   }
-  assert.match(installDocs[0], /consent — ask first/);
-  assert.match(installDocs[1], /Ask the user for consent before any global install/);
   const deploy = read('makers-deploy');
   assert.match(deploy, /Start the claim listener only with the user's consent/);
   assert.match(deploy, /first confirm they want EdgeOne Makers/);

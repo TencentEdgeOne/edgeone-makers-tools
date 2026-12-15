@@ -1,13 +1,10 @@
 ---
 name: edgeone-makers-setup
 description: >-
-  First-time connection of a coding agent to EdgeOne Makers. Use when the user asks
-  to connect or set up EdgeOne Makers, to install or configure the EdgeOne Makers
-  MCP server, or asks why MCP tools are missing after an install. Also read it when
-  a platform action is needed and it is unclear whether MCP or the CLI is usable in
-  the current session. Covers the state check, the install paths, the session before
-  MCP tools appear, and verification. Login and workspace selection live in
-  makers-cli; per-environment rules live in makers-env-adaption.
+  Setting up EdgeOne Makers in a coding agent: installing and verifying the EdgeOne CLI, the
+  PAGES_SOURCE environment variable, and the optional Makers MCP server. Use when the user
+  asks to connect or set up EdgeOne Makers, before the first CLI command, and when a task
+  needs something the CLI cannot do. Login and workspace selection live in makers-cli.
 metadata:
   author: edgeone
   version: "1.0.0"
@@ -15,89 +12,81 @@ metadata:
 
 # EdgeOne Makers Setup
 
-Connect an agent to EdgeOne Makers once; later sessions only need the backend probe at the top of the router.
+The CLI is the default way to work with EdgeOne Makers; MCP is optional. Do the CLI steps below once per machine, before the first `edgeone` command.
 
-- [Iron rules](#iron-rules)
-- [What can be present](#what-can-be-present)
-- [Check the current state](#check-the-current-state)
-- [Decision tree](#decision-tree)
-- [MCP is usable in this session](#mcp-is-usable-in-this-session)
-- [MCP is not usable in this session](#mcp-is-not-usable-in-this-session)
-- [Verify](#verify)
-- [Troubleshooting](#troubleshooting)
+## Install the CLI
 
-## Iron rules
+Requires Node.js and npm.
 
-1. **Never stall on a restart.** An MCP server that was just installed loads only in a new session. Configure it for the next session, then finish the user's task now on the CLI. Do not restart, reload or re-probe in a loop.
-2. **One identity and target per flow.** MCP authorization and CLI login are separate states and may belong to different accounts. Establish the identity and target once at the start; when MCP and the CLI share a flow, confirm both act on the same account and project before the first write, or one task can land on two targets.
-3. **Prefer an installer to hand-written MCP config.** Use the plugin, then a Skills-only install, and write MCP JSON by hand only when the host supports neither.
-4. **One path per host.** Do not stack the plugin, a hand-written MCP entry and a host connector for the same server.
-5. **No secrets in MCP config or in chat.** Keep tokens out of `mcp.json`; ask the user to complete authorization in the browser. Never print a token value.
-
-## What can be present
-
-| Piece | Where it comes from | Needs a new session |
-|---|---|---|
-| Skills | The plugin, or the Skills install command documented in the repository README | No — read from disk on demand |
-| MCP | The plugin's `mcp.json` (`edgeone-makers`, a stdio server run through `@edgeone/makers-mcp`), a host connector, or a remote endpoint the platform provided | Yes |
-| CLI | A global install with the user's consent; version floor and capability checks are in [makers-cli](../makers-cli/SKILL.md) | No |
-
-## Check the current state
-
-Run these checks before changing anything. They are silent: speak only when a result changes what happens next.
-
-| Question | How | Reading |
-|---|---|---|
-| MCP usable now? | Look for EdgeOne Makers MCP tools in this session's tool list — `account_info`, `edgeone_workspace`, `deploy_folder`; if the host exposes tools lazily, search by those names | Found → usable; not found → not usable in this session |
-| CLI usable? | `edgeone -v`, then `edgeone whoami --json` | `authenticated: true` → usable; `false` → installed, not logged in; command missing → not installed |
-| Already configured? | `mcp.json` or `.mcp.json` in the project or repository root, the host's MCP/plugin list, `.edgeone/project.json` | Present → do not install a second copy |
-
-A login failure of the CLI is not proof that MCP is missing, and a configured MCP entry is not proof that it is loaded.
-
-## Decision tree
-
-```
-Are EdgeOne Makers MCP tools available in this session?
-├── Yes, and `account_info` succeeds → MCP path (use the CLI only for actions without an equivalent tool)
-├── Yes, but calls fail after one verify attempt → CLI path; report the error; do not reinstall
-└── No
-    ├── Nothing configured → offer three paths: the plugin (Skills + MCP), Skills only with MCP configured separately, or the CLI alone for now; install the chosen one, then CLI path this session
-    └── Configured (installed or connected earlier) → expected in the first session: CLI path this session
-After the user starts a new session → probe again and use the MCP path when it works
+```bash
+npm install -g edgeone@1.7.7
+edgeone -v
 ```
 
-## MCP is usable in this session
+Every Skill requires CLI `>= 1.7.7` for every command — dev, build, login, link, env, deploy and claim. Writing code or reading these guides does not require installing it.
 
-- Use MCP tools for the actions they cover, and the native CLI for actions without an equivalent tool.
-- MCP tools do not inherit CLI flags. Pass only parameters the tool documents; follow [deployment platform attribution](../makers-cli/SKILL.md#deployment-platform-attribution) and do not invent an attribution field.
-- A connector's completed login is not permission to use its selected workspace: when a workspace choice is required, ask the user, following the [login and workspace flow](../makers-cli/SKILL.md).
+If `1.7.7` is not yet available from the user's registry, stop and explain; do not repeatedly install, silently continue with an older CLI, switch registries without consent, or assume a local development build is publicly released.
 
-## MCP is not usable in this session
+## Verify capabilities
 
-| Situation | Do | Do not |
-|---|---|---|
-| Nothing is configured | Offer three paths — the plugin, Skills only with MCP configured separately, or the CLI alone for now — and install the one the user chooses, the way the host supports: on a host with a plugin installer, install the plugin (this repository is one: root `plugin.json` plus `mcp.json`, so Skills and MCP arrive together); otherwise install Skills with the command documented in the repository README and configure MCP separately; then continue on the CLI. When the host restricts installs, direct the user to the official setup documentation instead of installing through the agent | Installing without consent |
-| Installed or connected earlier, tools not visible | Expected. Tell the user once that MCP is configured and loads in the next session, then finish the task on the CLI | Restarting, reloading or re-probing repeatedly |
-| Tools visible, calls fail | Verify once, keep the concrete error code or message, continue on the CLI if it is usable | Reinstalling, editing the config or guessing a fix |
+Version alone is not proof of the invoked package's capabilities: check the actual CLI on PATH.
 
-End the setup with one sentence in the user's language, for example: "MCP is set up for your next session; this session uses the CLI." Then suggest the most relevant next step for the project.
+| Command | `--help` must expose |
+|---|---|
+| `edgeone login` | `--interaction`, `--workspace`, `--session` |
+| `edgeone makers link` | `--mode`, `link_existing`, `create_upload`, `--skip-env-sync`, `--expected-workspace`, `--json` |
+| `edgeone whoami` | `--json` |
+| `edgeone makers deploy` | `--platform` |
 
-## Verify
+Missing capabilities after a version match mean checking the installed package and path, not an older CLI, guessed flags or private credential files. An arbitrary exit 1 is never proof of missing login.
 
-| Check | MCP | CLI |
-|---|---|---|
-| Identity and target | `account_info` for the project directory | `edgeone whoami --json` |
-| Directory association | Returned with `account_info` | Read `.edgeone/project.json` |
-| Skills | Router readable at `skills/edgeone-makers-tools/SKILL.md` | Same |
+## Set the environment variable
 
-## Troubleshooting
+Before any `edgeone` command, set:
 
-| Symptom | Meaning | Action |
-|---|---|---|
-| MCP tools missing right after an install | Not wired into this session | Expected; use the CLI now, load MCP in the next session |
-| MCP call asks for authentication or a workspace | Credential or target state | Follow the [makers-cli flow](../makers-cli/SKILL.md); do not reinstall |
-| An installer fails with `git` not found or a clone failure | Repo-based installs clone | Read the error before retrying; use the host's marketplace or a built-in plugin |
-| Two MCP entries for the same server | Plugin and manual config stacked | Keep one path; remove the duplicate with the user's consent |
-| CLI below the version floor or a required release unavailable | CLI baseline | Follow [makers-cli](../makers-cli/SKILL.md); do not fall back to older commands |
+```bash
+export PAGES_SOURCE=skills
+```
 
-Deployment itself is [makers-deploy](../makers-deploy/SKILL.md). Sandbox and IDE-specific behavior is [makers-env-adaption](../makers-env-adaption/SKILL.md).
+Or inline: `PAGES_SOURCE=skills edgeone makers dev`. It marks the command as triggered from a Skill. Deployment attribution is the separate `--platform` flag ([makers-cli](../makers-cli/SKILL.md#deployment-platform-attribution)); do not change this value to a platform label.
+
+## Next
+
+Deployment is in [makers-deploy](../makers-deploy/SKILL.md): it first asks for a login deploy or a login-free deploy; the login deploy path then follows the login and workspace flow in [makers-cli](../makers-cli/SKILL.md).
+
+## MCP (optional)
+
+Use MCP only when this Skill and the CLI cannot do what the user asks, or when the user asks for it. Do not check for it before each task, and do not bring it up on your own after finishing a task.
+
+When it is needed:
+
+1. Look for EdgeOne Makers MCP tools in this session's tool list — any of `list_workspaces`, `list_projects`, `create_project`, `deploy`, `account_info`, `whoami`, `deploy_folder`. The server is named `makers`, `edgeone-makers`, or similar, and tool names differ between versions; if the host lists tools lazily, search by those names.
+2. If the tools are there, use them for that action. If a call fails, try once more, report the error, and continue on the CLI where it can.
+3. If they are not there, say what is missing and ask whether to set up MCP. If the user declines, stop there.
+
+If MCP and the CLI are both used in one task, keep them on the same account and project.
+
+The remote MCP provides `list_workspaces`, `list_projects`, `create_project`, `deploy`, `prepare_upload`, `complete_upload`, `list_deployments`, `get_deployment_log`, `rollback_deployment`, `list_env_vars`, `set_env_vars`, and `delete_env_vars`.
+
+### Setting up MCP
+
+1. Check whether it is already configured: `mcp.json` or `.mcp.json` in the project or repository root, or the host's MCP and plugin list. If it is, say once that it will be available in the next session and stop.
+2. Confirm which site the project is on — accounts are not shared between the international site and the China site — and add the remote MCP to the host's MCP configuration.
+
+   International site:
+
+   ```json
+   { "mcpServers": { "edgeone-makers": { "url": "https://makers-mcp.edgeone.ai" } } }
+   ```
+
+   China site:
+
+   ```json
+   { "mcpServers": { "edgeone-makers": { "url": "https://makers-mcp.edgeone.link" } } }
+   ```
+
+3. Tell the user: "MCP is set up. Start a new session; it will open a browser where you sign in and choose the workspace to authorize."
+
+An MCP server added now loads in the next session, not in this one. Keep one Makers MCP entry per host. Never put a token into the MCP configuration; authorization happens in the browser. A local alternative is described in the [official MCP documentation](https://pages.edgeone.ai/document/mcp).
+
+Deployment is [makers-deploy](../makers-deploy/SKILL.md). Sandbox and IDE-specific behavior is [makers-env-adaption](../makers-env-adaption/SKILL.md).

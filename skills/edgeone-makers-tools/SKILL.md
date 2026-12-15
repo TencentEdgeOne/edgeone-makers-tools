@@ -21,9 +21,9 @@ metadata:
 
 # EdgeOne Makers Skills
 
-Before the first EdgeOne operation of a session, settle the execution backend once. If EdgeOne Makers MCP tools are already available in this session, use them for the actions they cover and keep the native CLI for actions without an equivalent tool; otherwise use the native CLI (if it is not installed either, read `references/makers-cli/SKILL.md` for the version floor and installation before going on). Mixing the two for different actions in one flow is fine as long as both act on the same account and project. Never install or reconfigure an MCP server in the middle of a task — a newly installed server loads only in a new session; finish the current task on the CLI and follow `references/makers-setup/SKILL.md` for the setup.
+Use the CLI by default. Turn to EdgeOne Makers MCP only when the task needs something this Skill and the CLI cannot do, or when the user asks for it: `references/makers-setup/SKILL.md`.
 
-Executing any EdgeOne CLI command in this Skill requires CLI `>= 1.7.7`. Before execution, read `references/makers-cli/SKILL.md` for version/capability checks and release availability; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; MCP and expert teams are optional, not prerequisites.
+Before the first CLI command, read `references/makers-setup/SKILL.md` to install and verify the CLI (floor `>= 1.7.7`) and set `PAGES_SOURCE=skills`; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; neither an MCP server nor an expert team is a prerequisite.
 
 Before any CLI deployment, follow `references/makers-cli/SKILL.md#deployment-platform-attribution`: verify deploy help exposes `--platform`, then pass the confirmed host label (or `skill-unknown`) on every deployment. Do not infer the host from a model or SDK; keep the legacy interaction marker separate from attribution.
 
@@ -43,7 +43,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | CLI command reference | references/makers-cli/SKILL.md |
 | Project structure / scaffolding | references/makers-recipes/SKILL.md |
 | Environment adaptation (WorkBuddy / sandbox / CI) | references/makers-env-adaption/SKILL.md |
-| First-time connection — check what is installed, choose an install path (plugin first, then Skills only), and work in the session before MCP tools appear | references/makers-setup/SKILL.md |
+| Set up EdgeOne Makers — install the CLI, `PAGES_SOURCE`, optional MCP | references/makers-setup/SKILL.md |
 
 ⚠️ Only read the Skill relevant to the current task. Do not load all skills at once.
 
