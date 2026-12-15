@@ -18,7 +18,7 @@
 | **Database** | Created under a **workspace**, independent of any project. Deleting a project does not delete the database or its data. Every member with access to the workspace is an **owner** of its databases. |
 | **Region** | Chosen at creation, never changed afterwards: 广州 (`ap-guangzhou`) or 新加坡 (`ap-singapore`). Pick the region closest to the users. |
 | **Project binding** | A database must be bound to a project before the project can use it. One database can bind many projects; one project can bind many databases by giving each binding a different variable prefix. Only projects in the **same workspace** can be bound. |
-| **Variable prefix** | Set per binding, default `MY_PG`. The platform injects `<PREFIX>_URL`, `<PREFIX>_PUBLISHABLE_KEY`, and `<PREFIX>_SECRET_KEY` into the bound project. |
+| **Variable prefix** | Set per binding, default `MY_PG`. The platform injects `<PREFIX>_URL`, `<PREFIX>_PUBLISHABLE_KEY`, and `<PREFIX>_SECRET_KEY` into the bound project, plus the frontend pair `NEXT_PUBLIC_<PREFIX>_URL` and `NEXT_PUBLIC_<PREFIX>_PUBLISHABLE_KEY` (never the secret key). |
 
 ## Create a database
 
@@ -41,6 +41,8 @@ Unbinding and changing a prefix follow the same path and also need a redeploy.
 | `<PREFIX>_URL` | Data API address | Server and browser |
 | `<PREFIX>_PUBLISHABLE_KEY` | Public key (`pk_…`) | Server and browser — anonymous users, or logged-in users when paired with a user token |
 | `<PREFIX>_SECRET_KEY` | Private key (`sk_…`) | **Server only** — Cloud Functions |
+| `NEXT_PUBLIC_<PREFIX>_URL` | Same value as `<PREFIX>_URL` | Browser — added automatically by the binding |
+| `NEXT_PUBLIC_<PREFIX>_PUBLISHABLE_KEY` | Same value as `<PREFIX>_PUBLISHABLE_KEY` | Browser — added automatically by the binding |
 
 > ⛔ **Never choose a framework-public prefix.** `NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`, `REACT_APP_`, and similar prefixes are copied into the frontend build. A binding named `NEXT_PUBLIC_MY_PG` would publish `NEXT_PUBLIC_MY_PG_SECRET_KEY` in the client bundle. Bind with a neutral prefix such as `MY_PG`.
 
@@ -48,13 +50,13 @@ Unbinding and changing a prefix follow the same path and also need a redeploy.
 
 ## Local development
 
-Binding injects variables into deployments only. For local development, copy the three variables into `.env.local` — the 「项目绑定」 page has a one-click copy in `.env` format, and the 「概览」 page shows ready-made snippets for `.env`, server, and browser (keys hidden by default).
+Binding injects variables into deployments only. For local development in a directory linked with `makers link`, run `makers env pull` (or start `makers dev`): all five variables are written to `.env`, private key included, so keep `.env` out of Git. Without the CLI, copy the variables into `.env.local` — the 「项目绑定」 page has a one-click copy in `.env` format, and the 「概览」 page shows ready-made snippets for `.env`, server, and browser (keys hidden by default).
 
 ## Browser access
 
 Only `<PREFIX>_URL` and `<PREFIX>_PUBLISHABLE_KEY` may reach the browser. The browser can then read or write only tables that have been granted to `anon` (or to `authenticated`, when a user token is attached) and are protected by RLS. See [permissions-and-rls.md](permissions-and-rls.md).
 
-For a framework that exposes variables by prefix (Next.js, Vite), keep the neutral binding prefix and add **separate** public variables that point at the public values:
+A deployment already receives `NEXT_PUBLIC_<PREFIX>_URL` and `NEXT_PUBLIC_<PREFIX>_PUBLISHABLE_KEY` with the binding, so no extra variable is needed for a framework that exposes variables by prefix (Next.js, Vite). Locally, add the same two public variables to `.env.local`:
 
 ```bash
 # .env.local — Next.js example; publish only the public pair

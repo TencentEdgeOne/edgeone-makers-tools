@@ -151,7 +151,7 @@ The token then travels as `Authorization: Bearer <token>` on a publishable-key c
 
 ## Error handling
 
-Queries, writes, `rpc()`, and `accessToken()` never reject on HTTP or network errors and never retry on their own. They resolve to `{ data, error }` (`{ access_token, error }` for tokens); on failure `error` is `{ message, code?, status? }`.
+Queries, writes, `rpc()`, and `accessToken()` never reject on HTTP or network errors and never retry on their own. They resolve to `{ data, error }` (`{ access_token, error }` for tokens); on failure `error` is `{ message, code }` — in practice only these two fields are set, so branch on `error.code`. The HTTP column below is the status the gateway used, not a field to read.
 
 | `error.code` | HTTP | Meaning | Fix |
 |--------------|------|---------|-----|
@@ -168,7 +168,7 @@ Queries, writes, `rpc()`, and `accessToken()` never reject on HTTP or network er
 | `DATABASE_UNAVAILABLE` | 503 / network | Service unreachable or network failure | Retry later. |
 | `FILTER_REQUIRED` | local | `update()` or `delete()` without a filter | Add a filter such as `.eq()`. |
 | `RESOURCE_NOT_EXPOSED` | local / 404 | Schema-qualified, `private`, or empty table or function name | Use a bare `public` name. |
-| `INVALID_CLAIM` / `INVALID_ROLE` / `MINT_SUB_INVALID` / `TOKEN_MINT_FAILED` | local / server | `accessToken()` called without `sub`, with another role, with a non-UUID `sub`, or with a malformed mint response | Pass a UUID `sub` and leave `role` at `authenticated`. |
+| `INVALID_CLAIM` / `INVALID_ROLE` / `MINT_SUB_INVALID` / `MINT_TTL_INVALID` / `TOKEN_MINT_FAILED` | local / server | `accessToken()` called without `sub`, with another role, with a non-UUID `sub`, with `expires_in` above 86400, or with a malformed mint response | Pass a UUID `sub`, keep `expires_in` at or below 86400, and leave `role` at `authenticated`. |
 
 ## Runtimes without the SDK
 

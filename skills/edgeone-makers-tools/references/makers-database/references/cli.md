@@ -13,13 +13,13 @@ Database commands live in the `makers` CLI (package `@edgeone/makers`). It is a 
 ## Install and check
 
 ```bash
-npm install -g @edgeone/makers      # internal builds: tnpm install -g @tencent/makers@beta
-makers login                        # opens the browser, then pick a workspace
-makers db --help                    # must list create, sql, bind, …
+npm install -g @edgeone/makers@beta   # internal builds: tnpm install -g @tencent/makers@beta
+makers login                         # opens the browser, then pick a workspace
+makers db --help                     # must list create, sql, bind, …
 ```
 
 - Requires Node.js 20 or newer.
-- Database commands were added in `0.1.0-beta.2`. Do not trust the version number alone: run `makers db --help` and require `create`, `sql`, and `bind` to be listed. If they are missing, upgrade once and check again; if the upgrade is unavailable, say so and use the console steps in [setup.md](setup.md) instead.
+- Database commands were added in `0.1.0-beta.2`, while npm's `latest` tag still points to `0.1.0-beta.1`, which has none of them — install with the `beta` tag as above. Do not trust the version number alone: run `makers db --help` and require `create`, `sql`, and `bind` to be listed. If they are missing, upgrade once with the `beta` tag and check again; if the upgrade is unavailable, say so and use the console steps in [setup.md](setup.md) instead.
 - Sign in once with `makers login` (or `makers login -t <token>`). Cloud API `SecretId` / `SecretKey` also work for `db` commands but then need an explicit `--workspace <zone-id>`.
 
 ## Rules for agents
@@ -79,7 +79,7 @@ makers db sql <db> -c "CREATE TABLE IF NOT EXISTS public.notes (id uuid PRIMARY 
 makers db bind <db> --alias MY_PG --json
 ```
 
-The binding injects `MY_PG_URL`, `MY_PG_PUBLISHABLE_KEY`, and `MY_PG_SECRET_KEY` on the project's next deployment — redeploy afterwards. `makers dev` syncs the project variables when it starts, so local development usually needs no manual `.env` entry.
+The binding adds `MY_PG_URL`, `MY_PG_PUBLISHABLE_KEY`, and `MY_PG_SECRET_KEY` to the project, and the platform adds `NEXT_PUBLIC_MY_PG_URL` and `NEXT_PUBLIC_MY_PG_PUBLISHABLE_KEY` for the frontend (never the secret key). They reach the running project on its next deployment — redeploy afterwards. Locally, `makers env pull` (or starting `makers dev`) writes all five into `.env`.
 
 **4. Apply a migration file.** Statements run one by one, in order, with no transaction around them.
 
@@ -98,14 +98,14 @@ makers db sql <db> -c "SELECT count(*) AS n FROM public.notes" --json
 makers db list --project-id <project-id> --json
 ```
 
-**6. Write local variables without exposing the key.**
+**6. Write local variables without exposing the key.** In a directory linked with `makers link`, run `makers env pull --json`: it writes every project variable to `.env`, the private key included, without printing anything. The command below is for a directory that is not linked.
 
 ```bash
 makers db credential <db> --json \
   | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const c=JSON.parse(s);require("fs").appendFileSync(".env.local",`MY_PG_URL=${c.DataApiUrl}\nMY_PG_PUBLISHABLE_KEY=${c.PublishableKey}\nMY_PG_SECRET_KEY=${c.SecretKey}\n`)})'
 ```
 
-Check that `.env.local` is ignored by Git before running this. The only valid `--scope` is `authenticator`.
+Check that `.env` or `.env.local` is ignored by Git before running either, and never print these files. The only valid `--scope` is `authenticator`.
 
 **7. Changes that need the user's agreement.** State exactly what will happen, wait for a yes, then add `--yes`.
 
