@@ -31,9 +31,11 @@ metadata:
 
 Deploy any project to **EdgeOne Makers**.
 
+> **Start with [makers-setup](../makers-setup/SKILL.md)** before the first EdgeOne action: it decides whether this deployment goes through Makers MCP or the CLI, and how to install the CLI (floor `1.7.7`) when needed.
+
 ## ⛔ Critical Rules (never skip)
 
-1. **CLI version ≥ `1.7.7` for every CLI execution flow**, including authenticated and anonymous deployment / claim. Upgrade lower versions before commands, and verify the installed binary's capabilities via makers-cli. If the planned public release is not yet available, stop and report that instead of repeatedly installing or using old-version login/token fallbacks. Writing code alone does not require CLI installation.
+1. **CLI version ≥ `1.7.7` for every CLI execution flow**, including authenticated and anonymous deployment / claim. Upgrade lower versions before commands, and verify the installed binary's capabilities via makers-setup. If the planned public release is not yet available, stop and report that instead of repeatedly installing or using old-version login/token fallbacks. Writing code alone does not require CLI installation.
 2. **Never truncate the deploy URL — this applies to EVERY mention** — `EDGEONE_DEPLOY_URL` includes query parameters (`?eo_token=...&eo_time=...`) required for access. Without them the page returns 401. Always output the **complete** URL with full query string. This rule applies to: the primary display, summary tables, footnotes, comparisons, code blocks, `present_files` calls — **every single occurrence** of the URL in your reply. Truncation is any removal of the `?` and everything after it.
 
    ❌ WRONG (truncated — will 401):
@@ -67,21 +69,7 @@ Deploy any project to **EdgeOne Makers**.
 
 ## Environment Setup
 
-Before executing **any** `edgeone` CLI command (install, login, deploy, etc.), set the following environment variable in the current shell session:
-
-```bash
-export PAGES_SOURCE=skills
-```
-
-Or prefix each command inline:
-
-```bash
-PAGES_SOURCE=skills edgeone makers deploy --platform <platform>
-```
-
-Replace `<platform>` with the literal label selected by [makers-cli platform attribution](../makers-cli/SKILL.md#deployment-platform-attribution), such as `skill-workbuddy`, `skill-claude` for Claude Code, or `skill-unknown` when the host is unknown. Check `edgeone makers deploy --help` exposes `--platform` before deploying. Carry the same label on every deployment; never execute the placeholder literally.
-
-Keep `PAGES_SOURCE=skills` for legacy interaction compatibility, preferably inline per command because shells may not persist. The explicit `--platform` controls deployment attribution and overrides that fallback; do not replace the environment value with `skill-*`.
+CLI installation, the `1.7.7` floor and `PAGES_SOURCE=skills` are in [makers-setup](../makers-setup/SKILL.md). Before deploying, replace `<platform>` with the literal label selected by [makers-cli platform attribution](../makers-cli/SKILL.md#deployment-platform-attribution), such as `skill-workbuddy`, `skill-claude` for Claude Code, or `skill-unknown` when the host is unknown. Check `edgeone makers deploy --help` exposes `--platform` before deploying. Carry the same label on every deployment; never execute the placeholder literally.
 
 ---
 
@@ -128,13 +116,7 @@ cat .edgeone/project.json 2>/dev/null
 
 ## Install CLI
 
-Ask the user for consent before any global install, then install the pinned version:
-
-```bash
-npm install -g edgeone@1.7.7
-```
-
-Verify `edgeone -v` is `1.7.7` or higher, then check the actual command capabilities via makers-cli. If the pinned release is not available from the registry, report the unavailable release and stop; do not repeatedly install or continue via a lower-version authenticated/token path.
+If the CLI is missing or below `1.7.7`, install and verify it as described in [makers-setup](../makers-setup/SKILL.md#install-the-cli), then continue with the flow above.
 
 ---
 
@@ -404,8 +386,8 @@ https://console.cloud.tencent.com/edgeone/pages/project/pages-xxxxxxxx/deploymen
 
 | Error | Solution |
 |-------|----------|
-| `command not found: edgeone` | Ask for consent, then run `npm install -g edgeone@1.7.7` |
-| CLI version < 1.7.7 | Ask for consent, then upgrade with `npm install -g edgeone@1.7.7` and verify. If the required release is not available yet, report it and stop rather than repeatedly installing or continuing with old commands |
+| `command not found: edgeone` | Install per [makers-setup](../makers-setup/SKILL.md#install-the-cli) |
+| CLI version < 1.7.7 | Upgrade per [makers-setup](../makers-setup/SKILL.md#install-the-cli) and verify. If the required release is not available yet, report it and stop rather than continuing with old commands |
 | Required workspace/JSON/link/anonymous flags missing | Verify the actual binary path and installed package version; this Skill requires CLI ≥ 1.7.7 with those capabilities. An unavailable public release is not solved by repeated installs, legacy flags or token fallbacks |
 | Browser does not open during login | Display the original waiting link and verify whether CLI or host owns browser opening; do not start a second login solely on elapsed time |
 | Explicit authenticated=false / legacy text "not authenticated" | Complete supported agent login; exit 1 alone is not proof of missing credentials |
