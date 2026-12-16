@@ -72,7 +72,11 @@ Vercel migration alone does not authorize AI Gateway or Agent conversion.
    a protected channel or record pending manual provisioning.
 4. Verify build, route behavior and the confirmed preview target through the CLI
    and deploy contracts below. Build failure or a required behavior blocker prevents
-   deployment. Stop any local development process started for verification.
+   deployment. Every actual CLI deploy command must include `--json` and a resolved
+   `--platform` value following the CLI attribution rules, including retries and
+   redeployments. Attribution is submitted by the deploy flag; a report entry or
+   `PAGES_SOURCE` alone does not replace it. Stop any local development process
+   started for verification.
 5. Report what was converted, retained, excluded or remains blocked, with observed
    checks. Generated scripts and passing fixture tests do not prove a live migration.
 

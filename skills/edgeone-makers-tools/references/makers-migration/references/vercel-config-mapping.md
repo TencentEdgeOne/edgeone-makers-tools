@@ -108,18 +108,47 @@ connector/API that reads values into memory and writes each key through a protec
 tool channel. If only CLIs are available, use an approved host's private temporary
 file/secure storage flow with explicit user authorization for that temporary secret
 file, or let the user provision values manually. Do not call `env pull` and pretend
-it is redacted. Never `cat`/print the result, interpolate secret values into CLI
+it is redacted. Never `cat`/print the result, interpolate secret values into recorded CLI
 arguments, log child-process stdout/stderr, or parse dotenv by splitting on `=`.
 Quoted multiline values, escaped newlines and empty intentional values matter.
 
+After the user confirms the migration plan, acquire the selected source values
+through an authenticated connector or an authorized private local env file. Use a
+proper dotenv parser. Configure available values automatically through the supported
+Makers per-key command rather than defaulting every business variable to manual setup.
 Check `vercel env pull --help` and `edgeone makers env set --help` on the actual
-installed CLIs. The source CLI supports `--environment`; choose one intentionally.
-The Makers CLI supports per-key env setting; do not invent `--stdin`, `--from-file`
-or a bulk import. Its positional VALUE is unsuitable for secrets in recorded tool
-calls: use a protected connector or user-entered prompt whose echo is known safe.
-Verify by names/status, never by `env ls` output if it exposes values. Record keys
-that could not be transferred and block dependent tests until provisioned. Clean
-authorized temporary secret files in a `finally` block; never commit `.env*`.
+installed CLIs; require the target-environment option before non-interactive writes.
+
+```bash
+# Illustrative non-secret value; use the environment selected in the confirmed plan.
+PAGES_SOURCE=skills edgeone makers env set APP_ENV preview -e preview
+```
+
+Select one source environment with Vercel's `--environment` and explicitly select
+Makers `-e preview` or `-e production` for every write. Do not infer equivalent scopes
+or overwrite existing target values without accounting for them in the plan. The CLI
+supports per-key setting, not a documented bulk import, `--stdin` or `--from-file`.
+`--platform` belongs to deploy commands, not env commands.
+
+For secrets, use a protected connector or a private host process that reads the
+approved local file and invokes the CLI without putting values in recorded tool
+arguments or printing child output. The CLI's positional VALUE can be visible to
+local process inspection; if the host/task does not permit that transport, use a
+protected API or leave the key pending user provisioning. Never fabricate missing
+values. Record only names, target environment and success/failure status.
+
+Remote `env set` configuration, local `.env` build loading and AI Gateway provisioning
+are distinct. `.env.example` lists required names; it does not supply business secrets.
+AI Gateway declarations can enable platform credential provisioning for explicitly
+selected Agent migrations, unless `--skip-ai-gateway-sync` is set. Do not enable it
+for ordinary Vercel apps as a substitute for migrating their business variables.
+
+Verify the selected remote scope through safe metadata and observable runtime behavior;
+`env ls` may expose values, so do not forward its raw output. Confirm server-only
+values stay out of responses and client assets. Rebuild after changing public/build-time
+variables and retest the deployed preview; local loading alone is not remote acceptance.
+Block dependent tests for missing keys. Clean authorized temporary secret files in a
+`finally` block and never commit `.env*` containing values.
 
 ## System variables
 

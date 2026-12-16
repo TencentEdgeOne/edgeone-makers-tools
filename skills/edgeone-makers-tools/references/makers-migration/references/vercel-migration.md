@@ -84,9 +84,13 @@ acceptance are separate questions.
 6. **P5 Blob:** follow the approved choice. Generate a read route and direct-upload
    changes only for eligible migration. Generate user-run copy and URL-map artifacts
    without credentials. A generated script is not a completed data migration.
-7. **P6 Env:** transfer one selected source environment, verifying the confirmed
-   target first. Replace system variables explicitly. Report names and transfer
-   status only; record inaccessible/sensitive values as pending user input.
+7. **P6 Env:** follow the configuration reference to acquire one selected source
+   environment securely and automatically configure available values with per-key
+   `edgeone makers env set` using explicit `-e preview` or `-e production`. Verify the
+   confirmed target first and respect the plan's overwrite choices. Replace system
+   variables explicitly. Report names/scopes/status only; leave unavailable values or
+   unsupported secret transport pending. Verify server runtime behavior and public
+   build-time values after rebuilding; local `.env` loading is not remote acceptance.
 8. **P7 Verify:** after the CLI version/capability checks, run
    `PAGES_SOURCE=skills edgeone makers build`. Start
    `PAGES_SOURCE=skills edgeone makers dev --skip-env-sync --skip-ai-gateway-sync`
@@ -96,9 +100,14 @@ acceptance are separate questions.
    static assets, nested routes, query/capture routing, redirect status, headers,
    representative function methods, errors/auth, and the selected Blob behavior.
    Deploy to the confirmed preview target only after build and blockers are clear:
-   `PAGES_SOURCE=skills edgeone makers deploy --platform <platform> -e preview --skip-ai-gateway-sync`.
+   `PAGES_SOURCE=skills edgeone makers deploy --platform <platform> -e preview --skip-ai-gateway-sync --json`.
    Replace `<platform>` using the CLI capability's confirmed-host rules; gate the
-   flag on actual help. Test the returned preview again: dev uses framework servers
+   flag on actual help. Pass the resolved `--platform` value in every actual deploy
+   command, including retries and redeployments: deployment attribution is submitted
+   by this flag, not by writing the platform in the migration report or setting
+   `PAGES_SOURCE` alone. Use `--json` for structured deployment results, preserve the
+   exit status and redact credentials/access parameters before reporting the result.
+   Test the returned preview again: dev uses framework servers
    and cannot prove deployment adapter output. Stop the dev process you started.
 9. **P8 Report:** account for every finding and unknown signal in exactly one
    report category; include unresolved items even when preview otherwise works.
