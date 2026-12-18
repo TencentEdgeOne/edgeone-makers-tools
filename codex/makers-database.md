@@ -114,7 +114,7 @@ Then redeploy the project so the three variables are injected. The full command 
 
 | Task | Read |
 |------|------|
-| `makers db` commands: create, bind, run SQL, credentials, destructive commands, CLI error codes | [references/cli.md](../skills/edgeone-makers-tools/references/makers-database/references/cli.md) |
+| `makers db` commands: create, bind, run SQL, credentials, destructive commands, CLI error codes, the `@edgeone/makers-sdk` control plane | [references/cli.md](../skills/edgeone-makers-tools/references/makers-database/references/cli.md) |
 | Create a database, bind a project, env variables, local dev, console pages | [references/setup.md](../skills/edgeone-makers-tools/references/makers-database/references/setup.md) |
 | `createClient`, query builders, filters, insert/update/delete/upsert, `rpc()`, user tokens, error codes | [references/sdk.md](../skills/edgeone-makers-tools/references/makers-database/references/sdk.md) |
 | Identities, `GRANT`, RLS policies, user login, per-user data isolation | [references/permissions-and-rls.md](../skills/edgeone-makers-tools/references/makers-database/references/permissions-and-rls.md) |

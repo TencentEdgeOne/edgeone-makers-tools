@@ -176,8 +176,8 @@ cloud-functions/
 Prerequisites: Go installed locally.
 
 ```bash
-npm install -g edgeone@1.7.7   # Install CLI
-edgeone makers dev               # Start local dev server
+npm install -g @edgeone/makers@1.0.2   # Install CLI
+makers dev               # Start local dev server
 ```
 
 ## Limits

@@ -2,7 +2,7 @@
 
 Detail reference for login-free deployment. For the decision flow and the commands to run, see [SKILL.md](../SKILL.md) — read that first.
 
-This version of the Skill requires CLI `>= 1.7.7`, including login-free deployment and claim. Follow the shared release-availability check in the deployment Skill; if the required public package is not yet available, stop rather than falling back to an older CLI.
+This version of the Skill requires CLI `>= 1.0.2`, including login-free deployment and claim. Follow the shared release-availability check in the deployment Skill; if the required public package is not yet available, stop rather than falling back to an older CLI.
 
 ## Contents
 
@@ -25,13 +25,13 @@ This version of the Skill requires CLI `>= 1.7.7`, including login-free deployme
 
 ```bash
 # Anonymous deploy (only takes effect when NOT logged in)
-edgeone makers deploy --platform <platform> --anonymous [--site china|global] [--json]
+makers deploy --platform <platform> --anonymous [--site china|global] [--json]
 
 # Claim an anonymous project into your account (requires login)
-edgeone makers claim [--sid <anonymous-token>] [-t <api-token>] [--json]
+makers claim [--sid <anonymous-token>] [-t <api-token>] [--json]
 ```
 
-Replace `<platform>` using the confirmed host mapping in [makers-cli](../../makers-cli/SKILL.md#deployment-platform-attribution); use `skill-unknown` if the host is not known. Require `edgeone makers deploy --help` to expose `--platform` before execution, and retain the label when an authenticated invocation ignores `--anonymous` or the claimed project is deployed again.
+Replace `<platform>` using the confirmed host mapping in [makers-cli](../../makers-cli/SKILL.md#deployment-platform-attribution); use `skill-unknown` if the host is not known. Require `makers deploy --help` to expose `--platform` before execution, and retain the label when an authenticated invocation ignores `--anonymous` or the claimed project is deployed again.
 
 ### Deploy parameters
 
@@ -67,7 +67,7 @@ Do not pass these — they have no effect and will mislead the user:
 
 ⚠️ Field names are **camelCase**. Product documentation shows snake_case (`site_url`, `project_id`, `claim_url`) — that is incorrect. Use the names below.
 
-📌 Human-readable output is printed **before** the JSON. Parse the **last line** of stdout, exactly as for a normal deploy. Do not assume all of stdout is JSON. This applies to failures too.
+📌 For an anonymous deploy the build log (about 15 lines) is printed on **stdout before** the JSON. Parse the **last line** of stdout and do not assume all of stdout is JSON. This differs from a normal `deploy --json`, whose stdout holds only the JSON line while its logs go to stderr. On failure stdout stays empty and one `{"error":{…}}` line goes to stderr.
 
 ### Success
 
@@ -81,7 +81,7 @@ Illustrative output only; token and signature values are placeholders, not real 
   "deploymentId": "dppxfikip2rt",
   "anonymousToken": "<anonymous-token>",
   "claimUrl": "https://console.tencentcloud.com/edgeone/pages/claim?token=<anonymous-token>",
-  "claimCommand": "edgeone makers claim --sid <anonymous-token>",
+  "claimCommand": "makers claim --sid <anonymous-token>",
   "expiresAt": "2026-07-28T21:10:48.000Z",
   "site": "global"
 }
@@ -93,7 +93,7 @@ Illustrative output only; token and signature values are placeholders, not real 
 | `projectId` | Anonymous project ID. |
 | `deploymentId` | Deployment ID. |
 | `anonymousToken` | Anonymous identity token (the Sid). Needed to claim. |
-| `claimUrl` | Bare web claim URL. ⛔ **Do NOT present this to the user** — claiming through it leaves the CLI unaware, and the next deploy would create a second anonymous project. The user-facing claim link is the `claimLoginUrl` from `edgeone login --claim` (see Claim flow). |
+| `claimUrl` | Bare web claim URL. ⛔ **Do NOT present this to the user** — claiming through it leaves the CLI unaware, and the next deploy would create a second anonymous project. The user-facing claim link is the one `makers login --claim` prints (see Claim flow). |
 | `claimCommand` | Ready-to-run CLI claim command. **For you to execute, never to display** — see the note below. |
 | `expiresAt` | Token expiry as an ISO 8601 timestamp, when the backend returns one. **Do not show this to the user** — tell them to claim within 60 minutes (see below). Useful to you for diagnostics. May be absent. |
 | `site` | `china` or `global` — the API site this project lives on. |
@@ -106,7 +106,7 @@ Illustrative output only; token and signature values are placeholders, not real 
 
 `suggestion` is only present for the rate-limit case. `errorCode` may be absent for generic failures.
 
-⛔ **Never print `claimCommand` to the user.** Sandboxed IDEs (WorkBuddy and similar) give the user no terminal, so they cannot run it — and non-technical users cannot read it anyway. The claim link you show comes from `edgeone login --claim`. `claimCommand` is a fallback for headless/CI environments with no browser, executed by you, never displayed.
+⛔ **Never print `claimCommand` to the user.** Sandboxed IDEs (WorkBuddy and similar) give the user no terminal, so they cannot run it — and non-technical users cannot read it anyway. The claim link you show comes from `makers login --claim`. `claimCommand` is a fallback for headless/CI environments with no browser, executed by you, never displayed.
 
 ---
 
@@ -200,7 +200,7 @@ Exact allowances are not documented consistently across sources, so they are del
 When exceeded, the CLI reports `LimitExceeded.Upload`, exits non-zero, and with `--json` emits:
 
 ```json
-{"status":"error","errorCode":"RATE_LIMIT_EXCEEDED","message":"Daily anonymous deploy limit reached.","suggestion":"Please login (edgeone login) to deploy without limits, or try again tomorrow."}
+{"status":"error","errorCode":"RATE_LIMIT_EXCEEDED","message":"Daily anonymous deploy limit reached.","suggestion":"Please login (makers login) to deploy without limits, or try again tomorrow."}
 ```
 
 Correct response: tell the user the anonymous quota is used up, and offer logging in (no quota) or retrying tomorrow. Do not retry in a loop.
@@ -228,7 +228,7 @@ Deployment status values: `Success` is terminal-success; `Failed`, `Timeout`, `C
 | Symptom | Cause | Action |
 |---------|-------|--------|
 | `MISSING_TOKEN` | No `--sid` and no state file | Pass `--sid <token>`, or run from the directory containing `.edgeone/anonymous.json`. |
-| `Claim API error (Code 108)` | Not authenticated | Log in, or pass `-t <api-token>`. |
+| `LOGIN_REQUIRED` (`Not signed in`) or `Claim API error (Code 108)` | Not authenticated | Log in, or pass `-t <api-token>`. |
 | `Claim returned no succeeded projects` | Token expired, already claimed, or no deployment in `Success` state | Verify the deploy finished successfully and the token is still valid. |
 | Warning about a site mismatch | Credentials belong to a different site than the deploy | Re-run with credentials for the site named in the warning. |
 | `ResourceUnavailable` | Account restricted | Surface the message; nothing the CLI can do. |
@@ -239,19 +239,19 @@ The backend claims **asynchronously** and only migrates projects whose deploymen
 
 ## Claim flow
 
-**Route A — `edgeone login --claim` (the flow, and the only one you present).** With the user's consent (it persists project-local credentials once claiming completes), run it in the background right after the anonymous deploy:
+**Route A — `makers login --claim` (the flow, and the only one you present).** With the user's consent (it persists project-local credentials once claiming completes), run it in the background right after the anonymous deploy:
 
 ```bash
-edgeone login --claim --local --json
+makers login --claim --local --json
 ```
 
 What it does:
 
 1. Reads `.edgeone/anonymous.json` (fails fast if absent).
 2. Starts the login listener on a free port (from 1024) **without opening a browser**.
-3. Prints a `{"status":"waiting","claimLoginUrl":"...","port":...,"projectName":"..."}` JSON line immediately, then keeps listening (60-minute timeout, matching the claim window). The URL chains Tencent Cloud login → the claim page (carrying the anonymous token + port + state).
+3. Prints `Open this link to log in and claim your project:` and then the link itself as a plain line on **stderr**, then keeps listening (60-minute timeout, matching the claim window). The URL chains Tencent Cloud login → the claim page (carrying the anonymous token + port + state).
 4. The user logs in and claims on that page; the console relays the login state back to the listener after the claim completes.
-5. On success the CLI saves credentials (plus `.edgeone/auth.json` with `--local`), waits briefly for the async transfer to become visible, links the project (`.edgeone/project.json`), deletes `.edgeone/anonymous.json`, and exits 0 with `{"status":"success","projectId":...,"projectName":...,"linked":true}`.
+5. On success the CLI saves credentials (plus `.edgeone/auth.json` with `--local`), waits briefly for the async transfer to become visible, links the project (`.edgeone/project.json`), deletes `.edgeone/anonymous.json`, and exits 0 with `{"status":"success","projectId":...,"projectName":...,"linked":true}` as the last stdout line. When the account is already signed in it exits at once with `{"status":"already_logged_in"}`: run `makers claim --json` instead.
 
 A non-zero exit may follow remote completion and failed local persistence. Check effective identity, directory association and original remote ownership through supported tools; do not infer unclaimed status from local files or immediately replay login. Create a fresh listener only after verifying the original claim did not complete and the user's intent remains unchanged.
 
@@ -264,11 +264,11 @@ The bare `claimUrl` from the deploy JSON bypasses all of this: the project gets 
 3. **Match the site.** Run from the directory holding `.edgeone/anonymous.json` so the site is reused, or ensure your credentials match the deploy's site.
 4. **Run the claim** — you execute this, never hand it to the user:
    ```bash
-   edgeone makers claim --sid <anonymous-token> --json
+   makers claim --sid <anonymous-token> --json
    # or, with the state file present:
-   edgeone makers claim --json
+   makers claim --json
    ```
-5. **On success** the CLI prints the project name, ID, and URL, then deletes `.edgeone/anonymous.json`. The project now belongs to the account and is managed with the normal `edgeone makers deploy` flow. Relay the project name and URL in plain language; do not paste the JSON, and do not describe what claiming "unlocks" — see the note below.
+5. **On success** the CLI prints the project name, ID, and URL, then deletes `.edgeone/anonymous.json`. The project now belongs to the account and is managed with the normal `makers deploy` flow. Relay the project name and URL in plain language; do not paste the JSON, and do not describe what claiming "unlocks" — see the note below.
 
 ---
 
@@ -296,17 +296,17 @@ A site that loads but breaks on first interaction is worse than an explicit logi
 export PAGES_SOURCE=skills
 
 # 1. Not logged in, and this is a plain frontend project
-edgeone makers deploy --platform <platform> --anonymous --json
+makers deploy --platform <platform> --anonymous --json
 # → last stdout line is the JSON result
 
 # 2. Verify the deployment is live
 curl -sSI "<url from the json>" | head -1
 
 # 3. With the user's consent, start the claim listener in the background
-edgeone login --claim --local --json
-# → first JSON line has claimLoginUrl; process exits 0 once the user claims
+makers login --claim --local --json
+# → the link is the plain line printed on stderr; the process exits 0 once the user claims
 ```
 
 After an anonymous deploy, present the result using the **fixed template in [SKILL.md](../SKILL.md) Step 4** — do not assemble your own message. Substitute only the URL and the claim link; translate it into the user's language; add nothing.
 
-It carries exactly three things, and that is deliberate: the access URL, the claim link (the `claimLoginUrl` from `login --claim` — never the bare `claimUrl`, never the `claimCommand`), and that the link expires in 60 minutes (**never** the raw `expiresAt` value).
+It carries exactly three things, and that is deliberate: the access URL, the claim link (the link `login --claim` prints on stderr — never the bare `claimUrl`, never the `claimCommand`), and that the link expires in 60 minutes (**never** the raw `expiresAt` value).

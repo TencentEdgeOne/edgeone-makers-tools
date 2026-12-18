@@ -2,7 +2,7 @@
 name: edgeone-makers-cli
 description: >-
   EdgeOne Makers CLI command reference.
-  Use when running edgeone CLI commands for dev, build, deploy, env management.
+  Use when running `makers` CLI commands for dev, build, deploy, env management.
 metadata:
   author: edgeone
   version: "1.3.0"
@@ -10,11 +10,11 @@ metadata:
 
 # EdgeOne Makers CLI Reference
 
-> 🗄️ **Databases use a different CLI.** Creating, binding, inspecting, or deleting a PostgreSQL database and running SQL are done with `makers db …` from the `@edgeone/makers` package — not with the `edgeone` commands on this page. Read [makers-database → cli.md](../makers-database/references/cli.md) for the command table, the agent rules (`--json`, `--yes`, `--all`), and its error codes.
+> 🗄️ **Databases use the same CLI.** Creating, binding, inspecting, or deleting a PostgreSQL database and running SQL are done with `makers db …`. Read [makers-database → cli.md](../makers-database/references/cli.md) for the command table, the agent rules (`--json`, `--yes`, `--all`), and its error codes.
 
 ## Install
 
-Install and verify the CLI as described in [makers-setup](../makers-setup/SKILL.md): floor `>= 1.7.7` for every command, and stop if that release is not yet available — do not repeatedly install or continue on an older CLI. Writing code or reading guidance does not require installing it.
+Install and verify the CLI as described in [makers-setup](../makers-setup/SKILL.md): floor `>= 1.0.2` for every command, and stop if that release is not yet available — do not repeatedly install or continue on an older CLI. Writing code or reading guidance does not require installing it.
 
 ## Login, workspace switching and project targets
 
@@ -22,29 +22,28 @@ Install and verify the CLI as described in [makers-setup](../makers-setup/SKILL.
 
 - **Standalone Skill**: execute native CLI in the actual project root after setting `PAGES_SOURCE=skills`. MCP is optional; do not require an expert team, connector or MCP server. Keep `agent` interaction for user choices, not automatic paid-workspace selection.
 - **When equivalent MCP tools are available**: use `account_info`, `edgeone_workspace` and `deploy_folder`; keep exact IDs internal. Native CLI remains available for actions without an equivalent tool. Missing MCP alone is not an error for standalone use.
-- **Connector already authenticated**: do not repeat installation or browser login merely because a Skill starts. Connector auto is an explicit bootstrap policy, not this Skill's default and not permission to use its selected workspace. Handle `workspace_confirmation_required` by asking for a business target. Do not infer it from plan, order or current selection.
+- **Connector already authenticated**: do not repeat installation or browser login merely because a Skill starts. Connector auto is an explicit bootstrap policy, not this Skill's default and not permission to use its selected workspace. Handle `selection_required` by asking for a business target. Do not infer it from plan, order or current selection.
 
 ### Choose the correct action
 
 | User intent | Native command | Effect |
 |---|---|---|
-| Login when unauthed, target unknown | `edgeone login --interaction agent` | Browser authentication, then conversation selection if required |
-| Complete the pending login | `edgeone login --interaction agent --session <sessionId> --workspace <workspaceId>` | Uses the original one-use result in the original directory; normally no second browser login |
-| List workspaces | `edgeone workspace ls --json` | Discover IDs, names and availability; do not use for silent first-login orchestration |
-| Choose among current-account workspaces | `edgeone workspace use --interaction agent` | Returns neutral choices; without a sessionId this is not a pending browser login |
-| Switch/confirm a known workspace | `edgeone workspace use <workspaceId> --interaction agent` | Verifies/reuses cached credentials; missing credentials trigger authentication for that target |
-| Complete a pending workspace switch | `edgeone workspace use <workspaceId> --interaction agent --session <sessionId>` | Continue using the original returned result, in the same directory |
-| Switch account | `edgeone switch --interaction agent` | New account authentication; not a workspace switch |
+| Login when unauthed, target unknown | `makers login --interaction agent` | Browser authentication, then conversation selection if required |
+| Complete the pending login | `makers login --interaction agent --session <sessionId> --workspace <workspaceId>` | Uses the original one-use result in the original directory; normally no second browser login |
+| List workspaces | `makers workspace list --json` | Discover IDs, names and usability (`usable`, `current`, `linked`, `cached`); do not use for silent first-login orchestration |
+| Choose among current-account workspaces | `makers workspace list --json`, then `makers workspace use <workspaceId> --json` | Reuses the token saved for that workspace; `workspace use` has no `--interaction` or `--session` flag |
+| Sign in to a known workspace with no saved token | `makers login --workspace <workspaceId> --interaction agent --json` | Browser authentication for that workspace; a missing workspace fails with `WORKSPACE_NOT_FOUND` |
+| Switch account | `makers switch --json` | New account authentication; not a workspace switch. It has no `--interaction` or `--session` flag; with `PAGES_SOURCE=skills` a workspace choice comes back as `selection_required` |
 
-Use the exact chosen ID, not a guessed ID from a name. On `selection_required`, stop business operations and ask the user by available workspace names. If sessionId is present, retain it internally and continue with the matching command above. If absent, issue `workspace use` with the chosen ID without inventing a session. Browser waiting links or exit 0 are not login success. Verify the final result and effective identity before continuing the original task. `already_logged_in` does not confirm a workspace switch: do not repeatedly run `login --workspace` against an already-authenticated account; use `workspace use`. Do not logout as a normal switching strategy.
+Use the exact chosen ID, not a guessed ID from a name. On `selection_required`, stop business operations and ask the user by available workspace names. If sessionId is present, retain it internally and continue with the pending-login command above in the same directory. If absent, issue `workspace use` with the chosen ID without inventing a session. Browser waiting links or exit 0 are not login success. Verify the final result and effective identity before continuing the original task. `already_logged_in` means the account is signed in and no workspace was named; it does not confirm a workspace switch — use `workspace use`, and run `login --workspace` only for a workspace that has no saved token. Do not logout as a normal switching strategy.
 
-For a known target while unauthed, the login command may include `--workspace <workspaceId>`. For an account already authenticated, this is not a substitute for `workspace use`. Choose the site on the unified browser page when no site was specified; only add `--site china|global` for an explicit user choice. Do not guess site from the desired project area. Allow the normal browser opener; use `--no-browser` only when a confirmed host owns opening the link. Keep the browser callback listener alive until the CLI returns its final result.
+For a known target while unauthed, the login command may include `--workspace <workspaceId>`. For an account already authenticated, try `workspace use` first: `login --workspace` always opens a new browser login for that workspace. `--site` selects the login site: `china`, `global`, or `sso`. Without it the CLI opens the **China site** login page, and accounts are not shared between the China site and the international site — pass `--site global` for an international-site account and `--site china` for a China-site account, and ask the user which one when it is unknown. Do not guess the site from the desired project area. Allow the normal browser opener; use `--no-browser` only when a confirmed host owns opening the link. Keep the browser callback listener alive until the CLI returns its final result.
 
 ### Verify identity and credentials
 
-`edgeone whoami --json` is read-only: authenticated: true means authenticated; authenticated: false means explicitly unauthed; authenticated: null means verification failed. A network, service or local-file error must not trigger automatic relogin. Authentication success alone does not confirm a new business target. For an existing directory association, preserve its owning project/workspace; use cached owning-workspace credentials or targeted authentication as directed by the CLI, rather than re-linking to the global selection.
+`makers whoami --json` is read-only: authenticated: true means authenticated; authenticated: false means explicitly unauthed; authenticated: null means verification failed. A network, service or local-file error must not trigger automatic relogin. Authentication success alone does not confirm a new business target. For an existing directory association, preserve its owning project/workspace; use cached owning-workspace credentials or targeted authentication as directed by the CLI, rather than re-linking to the global selection.
 
-A global selection does not overwrite a local credential or shell token. After switching, verify the effective workspace in the same project directory. If it is still the old workspace, check only whether explicit environment credentials or local auth are in effect, without printing their contents; explain the mismatch and obtain consent to correct the credential source. Do not delete `.edgeone/auth.json`, alter an external token, or repeatedly relogin to bypass it. `--local` additionally persists credentials in the project and may also update global state; it is not local-only or a guarantee of avoiding home writes. Use it only when explicitly needed and authorized. Do not read or copy private credential caches, persist another `.edgeone/.token`, or print secrets. Browserless CI continues to use safely injected environment credentials with their corresponding region; do not force a browser or ask unattended jobs for a token in chat.
+A global selection does not overwrite a local credential or shell token. After switching, verify the effective workspace in the same project directory. If it is still the old workspace, check only whether explicit environment credentials or local auth are in effect, without printing their contents; explain the mismatch and obtain consent to correct the credential source. Do not delete `.edgeone/auth.json`, alter an external token, or repeatedly relogin to bypass it. `--local` additionally persists credentials in the project and may also update global state; it is not local-only or a guarantee of avoiding home writes. Use it only when explicitly needed and authorized. Do not read or copy private credential caches, persist another `.edgeone/.token`, or print secrets. Browserless CI continues to use safely injected tokens (`MAKERS_API_TOKEN` or `-t <token>`); do not force a browser or ask unattended jobs for a token in chat. A token is checked against the China site unless a login saved on that machine records another region, so an international-site token on a clean machine fails with `The Token usage region is incorrect.`. Sign in once in the project directory with `makers login --site global --local` first: it stores the site in `.edgeone/auth.json`, and injected tokens are then checked against that site.
 
 ### Change the project's deployment target
 
@@ -52,12 +51,12 @@ A global selection does not overwrite a local credential or shell token. After s
 
 ```bash
 # Existing project in the confirmed workspace; does not create or pull env
-edgeone makers link -n <projectName> --mode link_existing --skip-env-sync --expected-workspace <workspaceId> --json
+makers link -n <projectName> --mode link_existing --skip-env-sync --expected-workspace <workspaceId> --json
 # New project only after separate creation consent
-edgeone makers link -n <projectName> --mode create_upload --skip-env-sync --expected-workspace <workspaceId> --json
+makers link -n <projectName> --mode create_upload --skip-env-sync --expected-workspace <workspaceId> --json
 ```
 
-Re-read the association before a change; stop if it changed since confirmation. Verify the saved target matches the command result before deploying. Preserve the original cloud project and data. Never delete/edit project.json or copy the project into another directory to bypass its association. `PROJECT_ALREADY_EXISTS`, `PROJECT_NOT_FOUND`, `PROJECT_LOOKUP_FAILED`, `LINK_CANCELLED` distinguish conflict, missing target, failed query and actual cancellation. Do not assume a network failure means absence, or automatically rename/change modes/retry creation. Pulling/overwriting env is a separate user-approved operation.
+Re-read the association before a change; stop if it changed since confirmation. Verify the saved target matches the command result before deploying. Preserve the original cloud project and data. Never delete/edit project.json or copy the project into another directory to bypass its association. `PROJECT_ALREADY_EXISTS`, `PROJECT_NOT_FOUND`, `WORKSPACE_MISMATCH`, and `LINK_CANCELLED` distinguish conflict, missing target, a credential from another workspace, and actual cancellation. A failed lookup surfaces as the request's own error, never as `PROJECT_NOT_FOUND`. Do not assume a network failure means absence, or automatically rename/change modes/retry creation. Pulling/overwriting env is a separate user-approved operation.
 
 ### Retry and approval boundaries
 
@@ -69,27 +68,29 @@ Keep customer messages concise: login link, neutral workspace names, concrete ou
 
 | Command | Description |
 |---------|-------------|
-| `edgeone makers dev` | Start local dev server (agent runtime + frontend) |
-| `edgeone makers build` | Build agents + frontend into `.edgeone/` |
-| `edgeone makers deploy --platform <platform>` | Build and deploy to EdgeOne Makers |
-| `edgeone makers deploy --platform <platform> -n <name>` | Deploy as a new project |
-| `edgeone makers deploy --platform <platform> -t <token>` | Deploy with API token (CI/headless) |
-| `edgeone makers deploy --platform <platform> -e preview` | Deploy to preview environment |
-| `edgeone makers deploy --platform <platform> --anonymous --json` | Deploy without login; claim later (this Skill requires CLI ≥ 1.7.7) |
-| `edgeone makers deploy --platform <platform> --anonymous --site china\|global --json` | Anonymous deploy to a specific site (omit `--site` to auto-detect by IP) |
-| `edgeone makers claim --sid <token>` | Claim an anonymously-deployed project (requires login) |
-| `edgeone makers link` | Link local project to remote EdgeOne project |
-| `edgeone makers env pull` | Pull remote env vars to local `.env` |
-| `edgeone makers env set <KEY> <VALUE>` | Set a remote environment variable |
-| `edgeone makers env ls` | List remote environment variables |
-| `edgeone makers env rm <KEY>` | Remove a remote environment variable |
-| `edgeone login` | Login (browser-based) |
-| `edgeone login --site china` | Login to China site |
-| `edgeone login --site global` | Login to Global site |
-| `edgeone login --claim --local --json` | Background listener: prints the login+claim link for an anonymous deploy, then auto-links the claimed project |
-| `edgeone whoami` | Check current login status |
+| `makers dev` | Start local dev server (agent runtime + frontend) |
+| `makers build` | Build agents + frontend into `.edgeone/` |
+| `makers deploy --platform <platform>` | Build and deploy to EdgeOne Makers |
+| `makers deploy --platform <platform> -n <name>` | Deploy as a new project |
+| `makers deploy --platform <platform> -t <token>` | Deploy with API token (CI/headless) |
+| `makers deploy --platform <platform> -e preview` | Deploy to preview environment |
+| `makers deploy --platform <platform> --anonymous --json` | Deploy without login; claim later (this Skill requires CLI ≥ 1.0.2) |
+| `makers deploy --platform <platform> --anonymous --site china\|global --json` | Anonymous deploy to a specific site (omit `--site` to auto-detect by IP) |
+| `makers claim --sid <token>` | Claim an anonymously-deployed project (requires login) |
+| `makers link` | Link local project to remote EdgeOne project |
+| `makers env pull` | Pull remote env vars to local `.env` |
+| `makers env set <KEY> <VALUE>` | Set a remote environment variable |
+| `makers env list --mask` | List remote environment variables; `--mask` hides all but the last 4 characters of each value, without it the values are printed in plain text |
+| `makers env delete <KEY>` | Remove a remote environment variable |
+| `makers login` | Login (browser-based) |
+| `makers login --site china` | Login to China site |
+| `makers login --site global` | Login to Global site |
+| `makers login --claim --local --json` | Background listener: prints the login+claim link on stderr, then auto-links the claimed project |
+| `makers whoami` | Check current login status |
+| `makers project …`, `makers deployment …` | Inspect projects and deployments; `makers help project` and `makers help deployment` list the subcommands |
+| `makers db …`, `makers api …` | PostgreSQL management and raw Makers API calls — see [makers-database](../makers-database/SKILL.md) |
 
-> This Skill requires CLI `>= 1.7.7` for anonymous deploy and `claim` as well as other commands. The claim parameter is `--sid` (the anonymous token); `-t` is the account API token — they are different credentials. Tell the user the link expires in 60 minutes; never show the raw `expiresAt`. The claim link you present comes from `edgeone login --claim` (`claimLoginUrl`), not the bare `claimUrl` in the deploy JSON. Details: [makers-deploy/references/anonymous-deploy.md](../makers-deploy/references/anonymous-deploy.md).
+> This Skill requires CLI `>= 1.0.2` for anonymous deploy and `claim` as well as other commands. The claim parameter is `--sid` (the anonymous token); `-t` is the account API token — they are different credentials. Tell the user the link expires in 60 minutes; never show the raw `expiresAt`. The claim link you present is the one `makers login --claim --json` prints on stderr, not the bare `claimUrl` in the deploy JSON. Details: [makers-deploy/references/anonymous-deploy.md](../makers-deploy/references/anonymous-deploy.md).
 
 ## Deployment platform attribution
 
@@ -107,9 +108,9 @@ Before every CLI deployment, replace `<platform>` in the examples with a literal
 
 Do not infer the host from the model, application SDK, installed directories or tool names. SkillHub is a distribution channel, not a runtime host. Do not ask the user solely for attribution; use `skill-unknown` when the host is not explicitly identified. Never execute the literal `<platform>` placeholder.
 
-Pass `--platform` on **every** authenticated, anonymous, preview and subsequent deployment, including after claiming. The parameter is deploy-only, supported by both `makers deploy` and `pages deploy`; do not append it to login, whoami, dev, build, link, env or claim. It does not select an API site, workspace, runtime or credentials. Source precedence is `--platform` > `PAGES_SOURCE` > `cli`; do not change `PAGES_SOURCE` to a platform label.
+Pass `--platform` on **every** authenticated, anonymous, preview and subsequent deployment, including after claiming. The parameter is deploy-only, supported by `makers deploy`; do not append it to login, whoami, dev, build, link, env or claim. It does not select an API site, workspace, runtime or credentials. Source precedence is `--platform` > `PAGES_SOURCE` > `cli`; do not change `PAGES_SOURCE` to a platform label.
 
-**Capability gate:** run `edgeone makers deploy --help` on the actual CLI on PATH and require `--platform` before deployment. The `>= 1.7.7` baseline and pinned `1.7.7` install are not proof of `--platform` support. If missing, explain that the pinned `1.7.7` public release exposing this flag is required, upgrade, and verify help again. If that release is unavailable, stop; do not silently drop `--platform`, repeatedly reinstall the old pin, or assume a local development build is publicly released.
+**Capability gate:** run `makers deploy --help` on the actual CLI on PATH and require `--platform` before deployment. The `>= 1.0.2` baseline and pinned `1.0.2` install are not proof of `--platform` support. If missing, explain that the pinned `1.0.2` public release exposing this flag is required, upgrade, and verify help again. If that release is unavailable, stop; do not silently drop `--platform`, repeatedly reinstall the old pin, or assume a local development build is publicly released.
 
 MCP tools do not inherit CLI flags; they take a separate `platform` field with their own labels. `create_project`, `deploy` and `complete_upload` document an optional `platform` field for the same purpose, under the same host rule: do not infer the host, and do not invent a field that the tool being called does not document.
 
@@ -126,7 +127,7 @@ Pass `platform` on every MCP call that documents it, and always on `create_proje
 
 ## Environment Variable
 
-Set `PAGES_SOURCE=skills` before any `edgeone` command; see [makers-setup](../makers-setup/SKILL.md#set-the-environment-variable).
+Set `PAGES_SOURCE=skills` before any `makers` command; see [makers-setup](../makers-setup/SKILL.md#set-the-environment-variable).
 
 ## Common Workflows
 
@@ -136,20 +137,20 @@ Install and check capabilities, then follow the login/target flow above; these a
 
 ```bash
 export PAGES_SOURCE=skills
-edgeone whoami --json
+makers whoami --json
 # If explicitly unauthed, complete agent login and user selection first
-edgeone login --interaction agent
+makers login --interaction agent
 # After the desired project is confirmed and linked
-edgeone makers dev --skip-env-sync
+makers dev --skip-env-sync
 ```
 
 ### Deploy
 ```bash
-PAGES_SOURCE=skills edgeone makers deploy --platform <platform>
+PAGES_SOURCE=skills makers deploy --platform <platform>
 ```
 
 ### Set env vars for production
 ```bash
-edgeone makers env set WSA_API_KEY "your-key"
-edgeone makers env set SUPABASE_URL "https://xxx.supabase.co"
+makers env set WSA_API_KEY "your-key"
+makers env set SUPABASE_URL "https://xxx.supabase.co"
 ```

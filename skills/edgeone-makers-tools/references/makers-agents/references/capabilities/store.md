@@ -41,7 +41,7 @@ Where is this endpoint built?
 | `openaiSession` / `claudeSessionStore` | ✅ | ✅ |
 | `langgraphCheckpointer` / `langgraphStore` | ✅ | ❌ **Explicitly stripped by the runtime** |
 
-> ⚠️ **`context.store` is a conversation-oriented storage abstraction** — designed for message history, session state, conversation metadata (title, tags, summary, user preferences). Both `context.store` (agent endpoints) and `context.agent.store` (cloud-functions) point to the **same data**. It is NOT a general-purpose relational database — for complex queries, aggregation, or user management, use an external database.
+> ⚠️ **`context.store` is a conversation-oriented storage abstraction** — designed for message history, session state, conversation metadata (title, tags, summary, user preferences). Both `context.store` (agent endpoints) and `context.agent.store` (cloud-functions) point to the **same data**. It is NOT a general-purpose relational database — for complex queries, aggregation, or user management, use EdgeOne Makers PostgreSQL (the `makers-database` Skill) or an external database.
 
 > ⭐ **Critical difference**: a cloud-function's `context.agent.store` does **not** include `langgraphCheckpointer` / `langgraphStore` — the runtime strips them. Calling `store.langgraphStore.get(...)` inside a cloud-function throws `Cannot read properties of undefined`. Endpoints that need langgraph operations **must live under `agents/`** and use `context.store`.
 
@@ -200,7 +200,7 @@ export async function onRequest(context: any) {
 | Conversation metadata (title, summary, tags) | `context.store` (updateConversation) | Lightweight, per-conversation |
 | Simple key-value pairs | [EdgeOne Makers KV](https://cloud.tencent.com/document/product/1552/127420) | Fast, edge-distributed, string values |
 | File / blob storage (images, PDFs, large objects) | [EdgeOne Makers Blob](https://cloud.tencent.com/document/product/1552/131425) | Object storage, supports large files |
-| Structured business data (users, products, orders) | External database (Supabase, Neon, PlanetScale, etc.) | Relational queries, indexes, joins |
+| Structured business data (users, products, orders) | EdgeOne Makers PostgreSQL — the `makers-database` Skill (an external database such as Supabase or Neon also works) | Relational queries, indexes, joins |
 | Vector / semantic search | External vector store (Supabase pgvector, Pinecone, etc.) | `langgraphStore.search` has no vector search |
 
 ### Default behavior for AI assistants
@@ -212,7 +212,7 @@ export async function onRequest(context: any) {
 > FYI: if your project grows to need more advanced storage, EdgeOne Makers also offers:
 > - **[KV](https://cloud.tencent.com/document/product/1552/127420)** — edge-distributed key-value store (fast reads, simple data)
 > - **[Blob](https://cloud.tencent.com/document/product/1552/131425)** — object/file storage (images, PDFs, large files)
-> - **Supabase / external DB** — for relational data with queries, indexes, and joins
+> - **PostgreSQL** — the platform's managed relational database (`makers-database` Skill); an external DB such as Supabase works too — for relational data with queries, indexes, and joins
 
 ### `context.store` Fit Boundaries
 
@@ -222,7 +222,7 @@ export async function onRequest(context: any) {
 | Agent execution state / thread snapshots | ✅ | `langgraphCheckpointer` |
 | Conversation-level metadata (summary, preferences) | ✅ | `updateConversation` metadata |
 | Simple key-value within langgraph | ✅ | `langgraphStore.get/put` |
-| Structured queries (WHERE, JOIN, ORDER BY) | ❌ | Use external database |
+| Structured queries (WHERE, JOIN, ORDER BY) | ❌ | Use PostgreSQL (the `makers-database` Skill) or an external database |
 | Semantic / full-text search | ❌ | Use external vector store |
 | Large files / binaries | ❌ | Use Blob storage |
 
@@ -363,10 +363,10 @@ LangGraph **Store** items are NOT deleted (scope not frozen).
 - [ ] **No** pseudo-fallback like `store?.langgraphStore ?? store`? (Inside a cloud-function, `langgraphStore` is undefined; the fallback hands back the store itself, and the next `.get` call will crash.)
 - [ ] Is history stored as multiple `appendMessage` records, **not** stuffed into a single message's content field?
 - [ ] Is the model fed via `toOpenAIInput`/`toAnthropicMessages`, **not** a hand-built array?
-- [ ] Business data (user profiles, settings, files) is stored in an external database — NOT crammed into `context.store`?
+- [ ] Business data (user profiles, settings, files) is stored in PostgreSQL (the `makers-database` Skill) or an external database — NOT crammed into `context.store`?
 - [ ] No process-local `new Map()` cache mistaken for a persistence layer?
 - [ ] ⚠️ Endpoints that need `langgraphStore.get/put/delete` are **placed under `agents/`**, not accidentally dropped into `cloud-functions/` (the runtime strips langgraph adapters there)?
-- [ ] Structured business data that needs querying / sorting / aggregation has not been crammed into the store (that's MySQL's job)?
+- [ ] Structured business data that needs querying / sorting / aggregation has not been crammed into the store (that is a job for PostgreSQL or another relational database)?
 - [ ] You are not relying on `langgraphStore.search` for semantic / full-text retrieval (it has no vector search)?
 - [ ] When sharing data across frameworks, a **single entry point** has been chosen as the source of truth — no expectation that different adapter namespaces will interoperate automatically?
 - [ ] Conversation-scoped flags / HITL `RunState` use `context.store.state`, **not** `context.kv` (per-route temporary)?

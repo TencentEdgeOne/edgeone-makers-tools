@@ -7,26 +7,27 @@
 - [Command reference](#command-reference)
 - [Workflows](#workflows)
 - [Output and error shape](#output-and-error-shape)
+- [Control plane from code](#control-plane-from-code)
 
-Database commands live in the `makers` CLI (package `@edgeone/makers`). It is a **separate package from the `edgeone` CLI** used for deploying: a different binary, a different login state (`~/.makers`), and no compatibility aliases. With it, creating a database, binding it to a project, and running SQL can all be done from a conversation instead of the console.
+Database commands live in the `makers` CLI (package `@edgeone/makers`) — the same CLI and login state (`~/.makers`) as `makers dev`, `makers deploy`, and `makers env`. With it, creating a database, binding it to a project, and running SQL can all be done from a conversation instead of the console.
 
 ## Install and check
 
 ```bash
-npm install -g @edgeone/makers@beta   # internal builds: tnpm install -g @tencent/makers@beta
-makers login                         # opens the browser, then pick a workspace
-makers db --help                     # must list create, sql, bind, …
+npm install -g @edgeone/makers@1.0.2   # internal builds: tnpm install -g @tencent/makers@1.0.2
+makers login                          # opens the browser, then pick a workspace
+makers db --help                      # must list create, sql, bind, …
 ```
 
 - Requires Node.js 20 or newer.
-- Database commands were added in `0.1.0-beta.2`, while npm's `latest` tag still points to `0.1.0-beta.1`, which has none of them — install with the `beta` tag as above. Do not trust the version number alone: run `makers db --help` and require `create`, `sql`, and `bind` to be listed. If they are missing, upgrade once with the `beta` tag and check again; if the upgrade is unavailable, say so and use the console steps in [setup.md](setup.md) instead.
-- Sign in once with `makers login` (or `makers login -t <token>`). Cloud API `SecretId` / `SecretKey` also work for `db` commands but then need an explicit `--workspace <zone-id>`.
+- Every Skill in this repository targets `1.0.2`, which includes the database commands. Do not trust the version number alone: run `makers db --help` and require `create`, `sql`, and `bind` to be listed. If they are missing, the installed package is older — install the version above and check again; if that upgrade is unavailable, say so and use the console steps in [setup.md](setup.md) instead.
+- Sign in once with `makers login` (or `makers login -t <token>`). Cloud API credentials can be stored next to the token with `makers login --secret-id <id> --secret-key <key>`; project, deployment, and database commands accept them, `makers workspace` does not.
 
 ## Rules for agents
 
 > 🔒 **IRON RULE — pass `--json` on every `db` command run by an agent.** The result is one JSON line on stdout and errors are one JSON line on stderr with a non-zero exit code. Never parse the human-readable tables.
 >
-> 🔒 **IRON RULE — `db credential` output never reaches the chat.** With `--json` it prints the private key `sk_…` in plain text on stdout (plus a one-line warning on stderr); without `--json` the key is masked. Redirect it straight into `.env.local` (or a file outside Git) and report only that the file was written.
+> 🔒 **IRON RULE — `db credential` output never reaches the chat.** With `--json` it prints the private key `sk_…` in plain text on stdout (plus a one-line warning on stderr); without `--json` the key is masked — a terminal asks before revealing it. Redirect it straight into `.env.local` (or a file outside Git) and report only that the file was written.
 >
 > 🔒 **IRON RULE — destructive commands run only after the user agrees in chat.** `delete`, `unbind`, `rotate`, and an alias-changing `rebind` are irreversible or break running code. Without a terminal — which is always the case for an agent — they also require `--yes`.
 >
@@ -133,7 +134,7 @@ makers db delete <db> --yes --json                    # all data is lost; bindin
 
 | `error.code` | Meaning | Fix |
 |--------------|---------|-----|
-| `WORKSPACE_REQUIRED` | Not signed in, or no workspace selected | `makers login`, then `makers workspace use <id>`; with `SecretId` / `SecretKey` pass `--workspace` |
+| `WORKSPACE_REQUIRED` | Not signed in, or no workspace selected | `makers login`, then `makers workspace use <id>` |
 | `FILTER_REQUIRED` | `UPDATE` / `DELETE` without `WHERE` | Add a `WHERE` clause, or get the user's agreement and pass `--all` |
 | `CONFIRMATION_REQUIRED` | A destructive command ran without `--yes` | Confirm with the user, then add `--yes` |
 | `PROJECT_REQUIRED` | No `--project-id` and the directory is not linked | Run `makers link`, or pass `--project-id` |
@@ -146,3 +147,12 @@ makers db delete <db> --yes --json                    # all data is lost; bindin
 | `httpStatus: 566`, `code: null` | The gateway rejected the statement; seen with every `WITH …` query and with `pg_sleep()`. This is not a timeout | Rewrite without `WITH` (a subquery or a temporary table); do not retry the same text |
 | `Request timed out after 15000ms.` | The CLI's own 15-second request limit; the statement is not retried | Run smaller statements; check whether the statement was applied before running it again |
 | `InvalidParameter` with "reached its database limit" | The workspace has no free database slot (2 on the Free plan) | Delete an unused database with the user's agreement, or use an existing one |
+
+## Control plane from code
+
+`@edgeone/makers-sdk` exposes the same management operations through `makers.databases`. Its methods carry the Cloud API Action names: `CreateDatabase`, `DescribeDatabases`, `DescribeDatabaseDetail`, `DescribeDatabaseQuota`, `DeleteDatabase`, `RotateDatabaseCredential`, `RevealDatabaseCredential`, `ExecuteDatabaseStatement`, `DescribeDatabaseObjects`, `BindDatabase`, `UnbindDatabase`, `ModifyDatabaseBinding`, `DescribeProjectDatabases`, and `DescribeDatabaseBindings`.
+
+- It only manages databases: creating, binding, inspecting, deleting, and running SQL as the owner. It has no Data API query client, so application code still reads and writes through `@edgeone/makers-pg` ([sdk.md](sdk.md)).
+- The agent rules above apply to it as well: `RevealDatabaseCredential` returns the private key, and `DeleteDatabase`, `UnbindDatabase`, `RotateDatabaseCredential`, and an alias-changing `ModifyDatabaseBinding` run only after the user agrees in chat.
+- From a conversation, use the `makers db` commands: they are documented here and return the `--json` output described below. Use the SDK when a script or a CI job has to manage databases.
+- For an Action that neither of them exposes, call the Cloud API directly with `makers api <Action>`. The database Actions are listed in the [Makers API database docs](https://cloud.tencent.com/document/product/1847/142029).

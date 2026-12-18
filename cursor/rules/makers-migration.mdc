@@ -57,7 +57,7 @@ Before starting framework-specific changes, check these global items:
 - [ ] Wire platform tools through `context.tools` instead of custom tool implementations
 - [ ] Wire conversation history through `context.store` instead of in-memory or custom DB
 - [ ] If using web_search, set `WSA_API_KEY` env var and use `context.tools.get("web_search")`
-- [ ] Set up `edgeone makers dev` for local development
+- [ ] Set up `makers dev` for local development
 
 ---
 
@@ -443,7 +443,7 @@ while (true) {
 
 After migration, verify these items before deploying:
 
-- [ ] `edgeone makers dev` starts without errors
+- [ ] `makers dev` starts without errors
 - [ ] `/chat` endpoint returns SSE stream (not JSON)
 - [ ] AI responses work end-to-end (frontend → agent → model → frontend)
 - [ ] `context.env` is used everywhere (grep for `process.env` / `os.environ` — none should remain)

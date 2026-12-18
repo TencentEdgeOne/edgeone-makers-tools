@@ -11,7 +11,7 @@
 - [Not supported yet](#not-supported-yet)
 - [Feature support](#feature-support)
 
-Vike 0.4.235+ is supported. EdgeOne CLI must be 1.2.0 or newer. Vike is a Vite plugin,
+Vike 0.4.235+ is supported. The `makers` CLI (`@edgeone/makers`) must be 1.0.2 or newer. Vike is a Vite plugin,
 so the platform adapter is the generic Vite one.
 
 ## The adapter

@@ -189,7 +189,7 @@
 
 - [ ] Models are fed through `toOpenAIInput` / `toAnthropicMessages` conversion, **not** by hand-assembling a history array
 
-- [ ] Complex business data (relational queries, aggregation, user management) uses an external database — `context.store` is conversation-oriented, not a relational DB
+- [ ] Complex business data (relational queries, aggregation, user management) uses EdgeOne Makers PostgreSQL (the `makers-database` Skill) or an external database — `context.store` is conversation-oriented, not a relational DB
 
 - [ ] **Never** treat an in-process `new Map()` as durable storage (multi-instance / cold-start will lose it; the only legitimate exception is Path B's deliberate "sandbox `/tmp/` file cache" pattern)
 
@@ -225,7 +225,7 @@
 
 - [ ] `process.env` is allowed on the frontend (consistent with frontend frameworks), but **do not** expose backend secrets like `AI_GATEWAY_API_KEY` to the browser
 
-- [ ] Local testing is done through the Makers proxy URL printed by `edgeone makers dev`; the raw frontend dev-server port does not serve `agents/` routes
+- [ ] Local testing is done through the Makers proxy URL printed by `makers dev`; the raw frontend dev-server port does not serve `agents/` routes
 
 ---
 
@@ -249,7 +249,7 @@
 | `store.getMessages(convId, { limit })`                | `store.getMessages({ conversationId: convId, limit })`                                      |
 | Hard-coded model names scattered around               | constant / `resolveModelName(env)`                                                          |
 | Each file rolling its own SSE `ReadableStream`        | the shared `createSSEResponse` from `_shared.ts`                                            |
-| Home-grown `kvGet/kvSet` faking a KV                  | use an external database for business data; `context.store` for conversation history only   |
+| Home-grown `kvGet/kvSet` faking a KV                  | use PostgreSQL (the `makers-database` Skill) or an external database for business data; `context.store` for conversation history only   |
 | Claude SDK bolted onto a langgraph checkpointer       | `context.store.claudeSessionStore()` (its own thing)                                        |
 | Hand-assembling a history array to feed the model     | `toOpenAIInput` / `toAnthropicMessages`                                                     |
 | `/stop` sent with a `makers-conversation-id` header   | `/stop` uses **only** the body `{ conversation_id }` (the header sticky-routes and fails)   |
