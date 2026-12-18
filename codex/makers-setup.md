@@ -2,7 +2,7 @@
 name: edgeone-makers-setup
 description: >-
   Setting up EdgeOne Makers in a coding agent: choosing Makers MCP or the CLI, installing and
-  verifying the EdgeOne CLI, the PAGES_SOURCE environment variable, and the optional Makers
+  verifying the `makers` CLI (`@edgeone/makers`), the PAGES_SOURCE environment variable, and the optional Makers
   MCP server. Use at the start of every EdgeOne Makers session, when the user asks to connect
   or set up EdgeOne Makers, and when a task needs something the CLI cannot do. Login and
   workspace selection live in makers-cli.
@@ -17,24 +17,24 @@ Read this before any EdgeOne action in a session. One look decides how the sessi
 
 | What the session shows | Then |
 |---|---|
-| Makers MCP tools are in the tool list (`list_workspaces`, `list_projects`, `create_project`, `deploy`, `account_info`, `whoami`, `deploy_folder`; the server is named `makers`, `edgeone-makers` or similar) | Use MCP for what it covers. Install the CLI only when a task needs more (`dev`, `build`, `link`, `env`). |
+| Makers MCP tools are in the tool list (`list_workspaces`, `list_projects`, `create_project`, `deploy`, `account_info`, `whoami`, `deploy_folder`; the server is named `makers`, `edgeone-makers` or similar) | Use MCP for what it covers. Install the CLI only when a task needs more (`dev`, `build`, `link`, `env`, `db`). |
 | No tools, but the host's MCP configuration (project or user level, including plugins) has a Makers MCP entry that is disabled | Tell the user it exists and suggest enabling it: it loads in the next session and replaces most CLI work. Until then, and if they decline, use the CLI. |
 | Neither | Use the CLI. Do not bring up MCP unless the task needs something the CLI cannot do or the user asks. |
 
-The CLI is the default way to work with EdgeOne Makers. Do the CLI steps below once per machine, before the first `edgeone` command.
+The CLI is the default way to work with EdgeOne Makers. Do the CLI steps below once per machine, before the first `makers` command.
 
 ## Install the CLI
 
 Requires Node.js and npm.
 
 ```bash
-npm install -g edgeone@1.7.7
-edgeone -v
+npm install -g @edgeone/makers@1.0.2
+makers -v
 ```
 
-Every Skill requires CLI `>= 1.7.7` for every command — dev, build, login, link, env, deploy and claim. Writing code or reading these guides does not require installing it.
+Every Skill requires CLI `>= 1.0.2` for every command — dev, build, login, link, env, deploy and claim. Writing code or reading these guides does not require installing it.
 
-If `1.7.7` is not yet available from the user's registry, stop and explain; do not repeatedly install, silently continue with an older CLI, switch registries without consent, or assume a local development build is publicly released.
+If `1.0.2` is not yet available from the user's registry, stop and explain; do not repeatedly install, silently continue with an older CLI, switch registries without consent, or assume a local development build is publicly released.
 
 ## Verify capabilities
 
@@ -42,22 +42,23 @@ Version alone is not proof of the invoked package's capabilities: check the actu
 
 | Command | `--help` must expose |
 |---|---|
-| `edgeone login` | `--interaction`, `--workspace`, `--session` |
-| `edgeone makers link` | `--mode`, `link_existing`, `create_upload`, `--skip-env-sync`, `--expected-workspace`, `--json` |
-| `edgeone whoami` | `--json` |
-| `edgeone makers deploy` | `--platform` |
+| `makers login` | `--interaction`, `--session` (`--workspace` is listed under the global options) |
+| `makers link` | `--mode`, `link_existing`, `create_upload`, `--skip-env-sync`, `--expected-workspace`, `--json` |
+| `makers whoami` | `--json` |
+| `makers deploy` | `--platform` |
+| `makers db` | `create`, `sql`, `bind` |
 
 Missing capabilities after a version match mean checking the installed package and path, not an older CLI, guessed flags or private credential files. An arbitrary exit 1 is never proof of missing login.
 
 ## Set the environment variable
 
-Before any `edgeone` command, set:
+Before any `makers` command, set:
 
 ```bash
 export PAGES_SOURCE=skills
 ```
 
-Or inline: `PAGES_SOURCE=skills edgeone makers dev`. It marks the command as triggered from a Skill. Deployment attribution is the separate `--platform` flag ([makers-cli](../skills/edgeone-makers-tools/references/makers-cli/SKILL.md#deployment-platform-attribution)); do not change this value to a platform label.
+Or inline: `PAGES_SOURCE=skills makers dev`. It marks the command as triggered from a Skill. Deployment attribution is the separate `--platform` flag ([makers-cli](../skills/edgeone-makers-tools/references/makers-cli/SKILL.md#deployment-platform-attribution)); do not change this value to a platform label.
 
 ## Next
 

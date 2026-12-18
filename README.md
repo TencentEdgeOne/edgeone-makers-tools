@@ -43,6 +43,7 @@ The single `edgeone-makers-tools` skill routes to these capabilities (each lives
 | `makers-edge-functions` | Edge Functions (V8 lightweight runtime) |
 | `makers-cloud-functions` | Cloud Functions (Node.js / Go / Python) |
 | `makers-storage` | KV + Blob Storage |
+| `makers-database` | PostgreSQL — managed relational database (`@edgeone/makers-pg`, GRANT + RLS, SQL migrations) |
 | `makers-middleware` | Middleware (auth, rewrites, routing) |
 | `makers-cli` | CLI command reference |
 | `makers-recipes` | Project structure templates & scaffolding |
@@ -73,6 +74,10 @@ Write middleware to protect my /api routes with auth
 
 ```
 Set up Edge Functions with KV storage for a page view counter
+```
+
+```
+Store notes in EdgeOne Makers PostgreSQL and list them from a cloud function
 ```
 
 ```
@@ -116,6 +121,7 @@ skills/
         ├── makers-edge-functions/   # V8 edge runtime
         ├── makers-cloud-functions/  # Node.js / Go / Python
         ├── makers-storage/          # KV + Blob storage
+        ├── makers-database/         # PostgreSQL (managed relational database)
         ├── makers-middleware/       # Request interception
         ├── makers-cli/              # CLI commands
         ├── makers-recipes/          # Project templates

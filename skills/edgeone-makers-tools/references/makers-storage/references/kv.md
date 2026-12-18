@@ -241,8 +241,8 @@ export async function onRequestGet() {
 | `ReferenceError: my_kv is not defined` | KV not enabled or namespace not bound | Enable KV in console → create namespace → bind to project |
 | Accessing `context.env.KV` returns `undefined` | KV is a **global variable**, not on `context.env` | Use `my_kv.get(...)` directly (global) |
 | `get()` returns a Promise object, not the value | Missing `await` | Always `await` KV operations |
-| KV works in production but fails locally | Project not linked | Run `edgeone makers link` |
-| KV not available in Node Functions | KV only works in Edge Functions | Move KV logic to Edge Functions, or use an external database in Node Functions |
+| KV works in production but fails locally | Project not linked | Run `makers link` |
+| KV not available in Node Functions | KV only works in Edge Functions | Move KV logic to Edge Functions, or use EdgeOne Makers PostgreSQL (the `makers-database` Skill) or an external database in Node Functions |
 
 ---
 
@@ -274,10 +274,10 @@ export async function onRequestGet() {
 
 ```bash
 # 1. Link to a remote project (required for KV access)
-edgeone makers link
+makers link
 
 # 2. Start dev server
-edgeone makers dev
+makers dev
 
 # 3. Test
 curl http://localhost:8088/api/counter
@@ -290,5 +290,5 @@ curl http://localhost:8088/api/counter
 3. Bind it to the project (set the variable name)
 4. Deploy: replace `<platform>` using [makers-cli platform attribution](../../makers-cli/SKILL.md#deployment-platform-attribution), verify the CLI exposes the flag, and use `skill-unknown` if the host is unknown.
    ```bash
-   edgeone makers deploy --platform <platform>
+   makers deploy --platform <platform>
    ```

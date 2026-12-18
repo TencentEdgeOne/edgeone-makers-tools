@@ -47,7 +47,7 @@ names, `context.env`, routes). This document covers what Nest adds.
 | `typescript` | installed in the project (a dev dependency is fine) |
 | Root config | `tsconfig.json` at the project root |
 | Cloud Function runtime | Node 20 |
-| CLI | `edgeone@1.7.8` or later |
+| CLI | `@edgeone/makers` 1.0.2 or later |
 
 The two decorator switches must be on in `tsconfig.json`. The Makers build falls
 back and enables them automatically, but your local `tsc` / `nest build` needs
@@ -64,15 +64,16 @@ them declared:
 
 ## CLI version floor
 
-`edgeone@1.7.8` is the first public release that includes the NestJS build, and
-it is the version floor: install `edgeone@1.7.8` or later.
+`@edgeone/makers` 1.0.2 includes the complete NestJS build, and it is the
+version floor: install `@edgeone/makers@1.0.2` or later.
 
-The pieces landed in stages: entry detection, decorator metadata and the lazy
-wrapper in `1.7.6`; automatic `externalNodeModules` collection, peer dependency
-copying and the non-fatal tsconfig-flag warning in `1.7.8`. Earlier builds need
-hand-written `externalNodeModules`, miss `rxjs` peers, and fail when the tsconfig
-decorator flags are absent. Check the installed version and the capabilities its
-`edgeone makers deploy --help` exposes.
+The pieces landed in stages in the older `edgeone` CLI releases: entry detection,
+decorator metadata and the lazy wrapper in `1.7.6`; automatic
+`externalNodeModules` collection, peer dependency copying and the non-fatal
+tsconfig-flag warning in `1.7.8`. Builds without them need hand-written
+`externalNodeModules`, miss `rxjs` peers, and fail when the tsconfig decorator
+flags are absent. Check the installed version and the capabilities its
+`makers deploy --help` exposes.
 
 ## Project layout
 
@@ -281,13 +282,13 @@ that reads its own files at runtime is the one case worth checking.
 
 ## Local development and deployment
 
-`edgeone makers dev` serves the API and the frontend together on
-`http://localhost:8088`. `edgeone makers deploy` builds automatically — there
+`makers dev` serves the API and the frontend together on
+`http://localhost:8088`. `makers deploy` builds automatically — there
 is no separate `nest build` or `makers build` step first.
 
 ```bash
-edgeone makers dev
-edgeone makers deploy -n <project-name>
+makers dev
+makers deploy -n <project-name>
 ```
 
 These are developer-machine commands. In a hosted agent environment the host
@@ -298,9 +299,9 @@ upgrade the CLI. Non-interactive runs use the credential the host injects.
 The deploy command above does **not** pass `--platform`. That flag is only
 deployment attribution from the `makers-cli` skill, not a NestJS requirement;
 use the deploy command your host provides, and check
-`edgeone makers deploy --help` on the installed binary before relying on any
-flag. From `1.7.8`, `-e preview` may be the first deployment; earlier
-builds required a production deploy first.
+`makers deploy --help` on the installed binary before relying on any
+flag. When that help lists `-e preview`, a preview may be the first
+deployment; older builds required a production deploy first.
 
 The preview domain printed after deployment requires authentication: open the
 full link including the `eo_token` query parameter once to obtain a cookie

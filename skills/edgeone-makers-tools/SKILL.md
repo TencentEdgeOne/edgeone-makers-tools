@@ -8,22 +8,24 @@ description: >-
   storing data, and deploying on Tencent EdgeOne Makers. Trigger whenever the user
   develops, scaffolds, or deploys anything on EdgeOne Makers / EdgeOne Pages: AI agents
   (DeepAgents, LangGraph, CrewAI, OpenAI/Claude SDK), Cloud Functions (Node/Go/Python),
-  Edge Functions (V8), KV + Blob storage, middleware, CLI usage, project scaffolding,
-  and — importantly — persisting dynamic site data (messages, uploads, votes, save-state)
-  where there is NO managed database, so Blob is used as the backend. Also trigger on
-  "connect to EdgeOne Makers", "set up Makers MCP", "接入 EdgeOne", "连接 Makers MCP",
+  Edge Functions (V8), KV + Blob storage, PostgreSQL (managed relational database —
+  including "create a database", "bind a database", "run SQL", "建库" through the `makers db` CLI),
+  middleware, CLI usage, project scaffolding, and — importantly — persisting dynamic
+  site data (messages, uploads, votes, save-state): PostgreSQL for structured rows,
+  Blob for files and blob-shaped data when there is no managed PostgreSQL binding.
+  Also trigger on "connect to EdgeOne Makers", "set up Makers MCP", "接入 EdgeOne", "连接 Makers MCP",
   "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
   read only the sub-skill relevant to the current task, never all of them at once.
 metadata:
   author: edgeone
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # EdgeOne Makers Skills
 
 **Read `references/makers-setup/SKILL.md` first, before any EdgeOne action in a session.** One look decides whether the session uses Makers MCP or the CLI: MCP when its tools are in the session or merely disabled in the host; otherwise the CLI, with no MCP check per task.
 
-Before the first CLI command, follow the same file to install and verify the CLI (floor `>= 1.7.7`) and set `PAGES_SOURCE=skills`; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; neither an MCP server nor an expert team is a prerequisite.
+Before the first CLI command, follow the same file to install and verify the CLI (floor `>= 1.0.2`) and set `PAGES_SOURCE=skills`; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; neither an MCP server nor an expert team is a prerequisite. Database commands are different: they run through the separate `makers` CLI (package `@edgeone/makers`), which has its own install and check — see `references/makers-database/references/cli.md`.
 
 Before any CLI deployment, follow `references/makers-cli/SKILL.md#deployment-platform-attribution`: verify deploy help exposes `--platform`, then pass the confirmed host label (or `skill-unknown`) on every deployment. Do not infer the host from a model or SDK; keep the legacy interaction marker separate from attribution.
 
@@ -39,7 +41,8 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | Edge Functions (V8 lightweight functions) | references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | references/makers-cloud-functions/SKILL.md |
 | KV + Blob Storage | references/makers-storage/SKILL.md |
-| Persist dynamic data for a site (messages, uploads, votes, save-state) — **no database; use Blob** | references/makers-storage/SKILL.md |
+| PostgreSQL — create, bind, inspect, or delete a database and run SQL with `makers db`; tables, joins, transactions, per-user row isolation: `@edgeone/makers-pg`, GRANT + RLS, SQL migrations | references/makers-database/SKILL.md |
+| Persist dynamic data for a site (messages, uploads, votes, save-state) — structured rows with relations or per-user access → PostgreSQL; files and blob-shaped data → Blob | references/makers-storage/SKILL.md |
 | Middleware (auth, rewrites, routing) | references/makers-middleware/SKILL.md |
 | CLI command reference | references/makers-cli/SKILL.md |
 | Project structure / scaffolding | references/makers-recipes/SKILL.md |
