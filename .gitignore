@@ -24,3 +24,9 @@ edgeone-makers-tools-clean/
 
 # EdgeOne Makers hook signal log and state
 .edgeone/signal-log.jsonl
+
+# Tencent Cloud EdgeOne
+.env
+.edgeone/*
+.tef_dist/*
+  

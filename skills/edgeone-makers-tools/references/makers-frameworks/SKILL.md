@@ -56,9 +56,9 @@ verify — and differs only in the values below.
 
 ## The adapter is a deploy-time contract, not a preview-time one
 
-`edgeone makers dev` starts **the framework's own dev server** (it reads `devCommand`
+`makers dev` starts **the framework's own dev server** (it reads `devCommand`
 from `edgeone.json`, falling back to the `dev` script in `package.json`). The platform
-adapter takes no part in that. `edgeone makers deploy` is different: it runs the build
+adapter takes no part in that. `makers deploy` is different: it runs the build
 and expects the adapter to have written platform output.
 
 So a project that needs an adapter and does not have one **previews perfectly and
@@ -84,7 +84,7 @@ entry-file contract the builder must recognise — a wrong one serves silent 404
 | Vike | [references/vike.md](references/vike.md) |
 | Next.js | [references/nextjs.md](references/nextjs.md) |
 | Nuxt | [references/nuxt.md](references/nuxt.md) |
-| NestJS (Node Cloud Function, CLI `1.7.8`+) | [references/nestjs.md](references/nestjs.md) |
+| NestJS (Node Cloud Function, `@edgeone/makers` 1.0.2+) | [references/nestjs.md](references/nestjs.md) |
 | Vite / React / Vue single-page app | [references/vite-spa.md](references/vite-spa.md) |
 | Hugo and other static site generators | [references/static-generators.md](references/static-generators.md) |
 | Anything else (Docusaurus, Angular, Gatsby, Hexo, Qwik, Remix, Solid) | [references/other-frameworks.md](references/other-frameworks.md) |

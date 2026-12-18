@@ -3,7 +3,7 @@
 ## Contents
 
 - [Quick Start](#quick-start)
-- [Blob as your backend (there is no database)](#blob-as-your-backend-there-is-no-database)
+- [Blob as your backend](#blob-as-your-backend)
 - [Consistency Model](#consistency-model)
 - [API Reference](#api-reference)
 - [Examples](#examples)
@@ -51,9 +51,9 @@ First call to `getStore("my-store")` auto-creates the namespace. No console setu
 
 ---
 
-## Blob as your backend (there is no database)
+## Blob as your backend
 
-This platform has **no managed database**. When a site needs to persist dynamic data — messages, votes, uploads, leaderboards, per-user save state — model it on Blob. **Do not** use `sqlite`/`pg`/`mongodb` or an in-memory array (arrays reset on cold start / redeploy).
+EdgeOne Makers also offers a managed **PostgreSQL** database — see the `makers-database` Skill for data that needs tables, joins, transactions, or per-user row isolation. When the data is files, uploads, or blob-shaped records — messages, votes, leaderboards, per-user save state — model it on Blob instead, with no console setup. **Do not** use `sqlite`/`mongodb` or an in-memory array (arrays reset on cold start / redeploy).
 
 Blob is a **key → value** store. You design a **key naming scheme**; that scheme *is* your schema. Two modeling styles — pick per data shape:
 

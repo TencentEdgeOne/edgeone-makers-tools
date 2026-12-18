@@ -12,7 +12,7 @@ description: >-
   "deploy without login", "no account yet", "anonymous deploy",
   "claim project", "claim my deployment",
   "免登录部署", "匿名部署", "还没有账号", "认领项目".
-  ⚠️ Also trigger when any agent is about to execute `edgeone makers deploy` or `edgeone makers deploy`
+  ⚠️ Also trigger when any agent is about to execute `makers deploy` or `makers deploy`
   commands — the skill contains critical rules for parsing deploy output and presenting access URLs.
   Do NOT trigger for post-deployment runtime errors (e.g. CORS issues, 500 errors after deploy —
   use makers-env-adaption / makers-recipes for troubleshooting).
@@ -21,7 +21,7 @@ pathPatterns:
   - .github/workflows/**
 validate:
   - pattern: "whoami[^\\n]*\\s-t\\s"
-    message: "edgeone whoami does not accept -t. Use safely injected environment credentials and whoami --json: true = authenticated, false = unauthed, null = verification failed; exit 1 alone is not enough."
+    message: "makers whoami does not accept -t. Use safely injected environment credentials and whoami --json: true = authenticated, false = unauthed, null = verification failed; exit 1 alone is not enough."
 metadata:
   author: edgeone
   version: "2.13.0"
@@ -31,11 +31,11 @@ metadata:
 
 Deploy any project to **EdgeOne Makers**.
 
-> **Start with [makers-setup](../makers-setup/SKILL.md)** before the first EdgeOne action: it decides whether this deployment goes through Makers MCP or the CLI, and how to install the CLI (floor `1.7.7`) when needed.
+> **Start with [makers-setup](../makers-setup/SKILL.md)** before the first EdgeOne action: it decides whether this deployment goes through Makers MCP or the CLI, and how to install the CLI (floor `1.0.2`) when needed.
 
 ## ⛔ Critical Rules (never skip)
 
-1. **CLI version ≥ `1.7.7` for every CLI execution flow**, including authenticated and anonymous deployment / claim. Upgrade lower versions before commands, and verify the installed binary's capabilities via makers-setup. If the planned public release is not yet available, stop and report that instead of repeatedly installing or using old-version login/token fallbacks. Writing code alone does not require CLI installation.
+1. **CLI version ≥ `1.0.2` for every CLI execution flow**, including authenticated and anonymous deployment / claim. Upgrade lower versions before commands, and verify the installed binary's capabilities via makers-setup. If the planned public release is not yet available, stop and report that instead of repeatedly installing or using old-version login/token fallbacks. Writing code alone does not require CLI installation.
 2. **Never truncate the deploy URL — this applies to EVERY mention** — `EDGEONE_DEPLOY_URL` includes query parameters (`?eo_token=...&eo_time=...`) required for access. Without them the page returns 401. Always output the **complete** URL with full query string. This rule applies to: the primary display, summary tables, footnotes, comparisons, code blocks, `present_files` calls — **every single occurrence** of the URL in your reply. Truncation is any removal of the `?` and everything after it.
 
    ❌ WRONG (truncated — will 401):
@@ -50,7 +50,7 @@ Deploy any project to **EdgeOne Makers**.
 
    **Self-check after writing your reply**: scan for every instance of the `.edgeone.cool` domain. Does each one include `?eo_token=`? If any doesn't, fix it NOW — the user will get a 401.
 3a. **Prefer `--json` when running non-interactively** — in Agent/CI/headless contexts, always pass `--json` to `deploy` so the result is a single machine-readable line; no need to scrape colored/`\r`-animated stdout. See **Parse Deploy Output**.
-3b. **Use the shared authentication flow** in [makers-cli](../makers-cli/SKILL.md). After verifying CLI ≥ 1.7.7 and JSON capability, check `whoami --json`: true = authenticated, false = explicitly unauthed, null = verification failed. Missing JSON capability means checking the actual package/path, not falling back to an older CLI; exit 1 alone does not prove missing login. Do not inspect private credential caches or write a separate token file. Login, workspace switching, account switching and changing the directory target are different actions.
+3b. **Use the shared authentication flow** in [makers-cli](../makers-cli/SKILL.md). After verifying CLI ≥ 1.0.2 and JSON capability, check `whoami --json`: true = authenticated, false = explicitly unauthed, null = verification failed. Missing JSON capability means checking the actual package/path, not falling back to an older CLI; exit 1 alone does not prove missing login. Do not inspect private credential caches or write a separate token file. Login, workspace switching, account switching and changing the directory target are different actions.
 5. **Standalone uses agent interaction, not auto.** Complete browser authentication and the user's workspace choice using the shared CLI flow; only pin `--site` when the user specified it. Do not guess a workspace from plan/name/order.
 6. **Keep independent usage supported.** MCP is an optional equivalent path, not a required dependency. Desktop browser login is available where the host supports it; browserless CI keeps using securely provisioned environment credentials. Never force an expert team or a browser in unattended CI.
 7. **Credentials remain CLI-managed.** Do not extract cached tokens or offer a new token file. Persistent local login is an explicit user choice, not an automatic fallback for switching failure.
@@ -60,16 +60,16 @@ Deploy any project to **EdgeOne Makers**.
 
 **Rules 11-14 apply to the anonymous deploy / claim flow only:**
 
-11. **The claim command's parameter is `--sid`, NOT `--token`** — `edgeone makers claim --sid <anonymous-token>`. The `-t` / `--token` flag on `claim` is the **account API token**, an entirely different credential. Passing the anonymous token to `-t` fails. Product documentation showing `claim --token <anonymous-token>` is wrong; trust this rule.
+11. **The claim command's parameter is `--sid`, NOT `--token`** — `makers claim --sid <anonymous-token>`. The `-t` / `--token` flag on `claim` is the **account API token**, an entirely different credential. Passing the anonymous token to `-t` fails. Product documentation showing `claim --token <anonymous-token>` is wrong; trust this rule.
 12. **Present the anonymous deploy result with the fixed template in Step 4** — it is a template, not an example: reproduce it exactly, substituting only the URL and the claim link. Never show the raw `expiresAt` timestamp, never state a different duration, and never add lines to it. 60 minutes is the product's stated claim window and the conservative instruction, so that is what the template says even though the token's observed lifetime can be longer. It frames the *link* as expiring, not the project as being deleted.
-13. **The claim link you present must come from `edgeone login --claim`, never the bare `claimUrl`** — after an anonymous deploy, get the user's consent (the listener persists login credentials into the project once claiming completes), then run `edgeone login --claim --local --json` in the background and put its `claimLoginUrl` in the template. Only that link carries the login → claim → callback chain that lets the CLI learn the login state and auto-link the project; the bare `claimUrl` from deploy output claims without telling the CLI, so the user's next deploy would create a second anonymous project. Never print `claimCommand`, `edgeone makers claim --sid ...`, or any other command as the user's way to claim — in sandboxed IDEs like WorkBuddy the user has no terminal and literally cannot run it. `makers claim` is only a fallback for headless/CI environments, run by you, never displayed.
+13. **The claim link you present must come from `makers login --claim`, never the bare `claimUrl`** — after an anonymous deploy, get the user's consent (the listener persists login credentials into the project once claiming completes), then run `makers login --claim --local --json` in the background and put the link it prints on stderr in the template. Only that link carries the login → claim → callback chain that lets the CLI learn the login state and auto-link the project; the bare `claimUrl` from deploy output claims without telling the CLI, so the user's next deploy would create a second anonymous project. Never print `claimCommand`, `makers claim --sid ...`, or any other command as the user's way to claim — in sandboxed IDEs like WorkBuddy the user has no terminal and literally cannot run it. `makers claim` is only a fallback for headless/CI environments, run by you, never displayed.
 14. **Keep the claim pitch minimal — do not over-promise, and do not teach domains** — say only that signing in *keeps* the project. ❌ Never write "permanently yours", "no time limit or access restrictions", "unlimited", or anything implying the URL then works unconditionally forever: a claimed project may still need a custom domain, and mainland-China access can require ICP filing, so those claims are false. ❌ Also do not volunteer custom domains, ICP filing, DNS, or console navigation while the user is just deciding whether to claim — that front-loads complexity onto someone who only wanted a live URL. The claim page owns the follow-up flow. Answer such topics only when the user asks.
 
 ---
 
 ## Environment Setup
 
-CLI installation, the `1.7.7` floor and `PAGES_SOURCE=skills` are in [makers-setup](../makers-setup/SKILL.md). Before deploying, replace `<platform>` with the literal label selected by [makers-cli platform attribution](../makers-cli/SKILL.md#deployment-platform-attribution), such as `skill-workbuddy`, `skill-claude` for Claude Code, or `skill-unknown` when the host is unknown. Check `edgeone makers deploy --help` exposes `--platform` before deploying. Carry the same label on every deployment; never execute the placeholder literally.
+CLI installation, the `1.0.2` floor and `PAGES_SOURCE=skills` are in [makers-setup](../makers-setup/SKILL.md). Before deploying, replace `<platform>` with the literal label selected by [makers-cli platform attribution](../makers-cli/SKILL.md#deployment-platform-attribution), such as `skill-workbuddy`, `skill-claude` for Claude Code, or `skill-unknown` when the host is unknown. Check `makers deploy --help` exposes `--platform` before deploying. Carry the same label on every deployment; never execute the placeholder literally.
 
 ---
 
@@ -81,17 +81,17 @@ Run these checks first, then follow the decision table. **Run them silently** �
 # Check 0: Set environment variable (required before any edgeone command)
 export PAGES_SOURCE=skills
 
-# Check 1: Require CLI >= 1.7.7 before further operations
-edgeone -v
+# Check 1: Require CLI >= 1.0.2 before further operations
+makers -v
 # Stop if the required public release is unavailable; do not use an older CLI
 
 # Check 2: Verify JSON status capability and actual credentials
-edgeone whoami --json
+makers whoami --json
 # true = authenticated; false = unauthed; null = could not verify
 # An exit 1 alone must not trigger another login
 
 # NOTE: This auth gate is for `deploy` (account-bound upload to your EdgeOne
-# account). For `edgeone makers dev` (local preview), login is ONLY required
+# account). For `makers dev` (local preview), login is ONLY required
 # when the project uses Blob/credentialed backends — a pure-static dev needs
 # no login. When Blob IS used, the chain is: Blob → must be linked → linking
 # requires login, so login before linking/starting dev. See makers-storage /
@@ -105,18 +105,18 @@ cat .edgeone/project.json 2>/dev/null
 
 | CLI version | Login status | Action |
 |-------------|-------------|--------|
-| Not installed or < 1.7.7 | — | → **Install CLI**; if the required public package is unavailable, stop instead of continuing with an older version |
-| `≥ 1.7.7` ✓ | Authenticated, owning project/target confirmed | → **Deploy**; keep existing directory association |
-| `≥ 1.7.7` with verified capabilities | Pending selection or business confirmation | → Shared CLI flow: ask by names, continue original result or confirm via workspace use; no deploy yet |
-| `≥ 1.7.7` | Identity verification error/unknown | Stop and explain the safe cause; do not automatically relogin or switch |
-| `≥ 1.7.7` ✓ | Explicitly unauthed, no environment credentials | → **Anonymous Deploy** only when the user explicitly chooses it; otherwise agent browser login. Do not use login-free deployment to bypass an existing project's auth/target error |
-| `≥ 1.7.7` ✓ | Securely provided environment credentials | Verify effective identity/target; use the same deployment flow without creating a token cache |
+| Not installed or < 1.0.2 | — | → **Install CLI**; if the required public package is unavailable, stop instead of continuing with an older version |
+| `≥ 1.0.2` ✓ | Authenticated, owning project/target confirmed | → **Deploy**; keep existing directory association |
+| `≥ 1.0.2` with verified capabilities | Pending selection or business confirmation | → Shared CLI flow: ask by names, continue original result or confirm via workspace use; no deploy yet |
+| `≥ 1.0.2` | Identity verification error/unknown | Stop and explain the safe cause; do not automatically relogin or switch |
+| `≥ 1.0.2` ✓ | Explicitly unauthed, no environment credentials | → **Anonymous Deploy** only when the user explicitly chooses it; otherwise agent browser login. Do not use login-free deployment to bypass an existing project's auth/target error |
+| `≥ 1.0.2` ✓ | Securely provided environment credentials | Verify effective identity/target; use the same deployment flow without creating a token cache |
 
 ---
 
 ## Install CLI
 
-If the CLI is missing or below `1.7.7`, install and verify it as described in [makers-setup](../makers-setup/SKILL.md#install-the-cli), then continue with the flow above.
+If the CLI is missing or below `1.0.2`, install and verify it as described in [makers-setup](../makers-setup/SKILL.md#install-the-cli), then continue with the flow above.
 
 ---
 
@@ -124,7 +124,7 @@ If the CLI is missing or below `1.7.7`, install and verify it as described in [m
 
 Use [makers-cli](../makers-cli/SKILL.md) as the single login/workspace instruction source. It applies to independent Skill users without an expert team or MCP. Do not repeat an older site-only login procedure here.
 
-1. Check effective identity without printing private files. If explicitly unauthed and a browser is available, say “请打开链接完成登录。” and run the agent login flow in the project directory. A site flag is optional on the unified page unless the user chose a site.
+1. Check effective identity without printing private files. If explicitly unauthed and a browser is available, say “请打开链接完成登录。” and run the agent login flow in the project directory. Pass `--site china` or `--site global` to match the project's site: without it the CLI opens the China site login page, and accounts are not shared between the two sites.
 2. On `selection_required`, show available workspace names neutrally. Continue with the original returned parameters; waiting or exit 0 is not completion. If the account is already authenticated and the user wants another workspace, use `workspace use`, not another `login`. `switch` changes accounts, not workspaces.
 3. When switching needs an uncached credential, let the supported workspace command drive target-specific browser authentication. Existing cached credentials may avoid it; never promise all spaces switch without login. Keep the pending listener alive and do not combine login, polling and resume into one automatically replayed shell script.
 4. If a host approval re-runs an already partially executed command, inspect identity before another attempt. Follow the shared one-use-result recovery rules; do not disable file policy, replay consumed results, or imply that using a single shell fixes the CLI's persistence failure.
@@ -141,10 +141,10 @@ Authentication failure, unknown identity and unconfirmed business target are dif
 
 ```bash
 # Verified directory association exists in .edgeone/project.json
-edgeone makers deploy --platform <platform> --json
+makers deploy --platform <platform> --json
 
 # Unbound project, after confirming its name and target workspace
-edgeone makers deploy --platform <platform> -n <project-name> --json
+makers deploy --platform <platform> -n <project-name> --json
 ```
 
 Confirm the meaningful name and workspace before creating a new project. `.edgeone/project.json` records the resulting association; `edgeone.json` only configures the application. Existing projects omit replacement names. Global selection changes alone never move the directory target. For an explicitly requested change, follow the shared safe link flow and verify the new association before deployment.
@@ -156,7 +156,7 @@ Use the same commands as browser-authenticated deployment with securely injected
 ### Deploy to preview environment
 
 ```bash
-edgeone makers deploy --platform <platform> -e preview
+makers deploy --platform <platform> -e preview
 ```
 
 ### Non-interactive / Agent / CI deploy (recommended: `--json`)
@@ -166,22 +166,22 @@ result is emitted as a single machine-readable line — no scraping of colored s
 
 ```bash
 # Existing confirmed target
-edgeone makers deploy --platform <platform> --json
+makers deploy --platform <platform> --json
 # New project only after name/workspace confirmation
-edgeone makers deploy --platform <platform> -n <project-name> --json
+makers deploy --platform <platform> -n <project-name> --json
 ```
 
 ### Makers Agent Projects deploy
 
-For projects with `agents/` directory (AI Agent projects), use `edgeone makers deploy` which auto-runs build:
+For projects with `agents/` directory (AI Agent projects), use `makers deploy` which auto-runs build:
 
 ```bash
 # Linked Agent project; credentials remain CLI-managed or securely injected
-edgeone makers deploy --platform <platform> --json
-edgeone makers deploy --platform <platform> --json -e preview
+makers deploy --platform <platform> --json
+makers deploy --platform <platform> --json -e preview
 ```
 
-Note: `edgeone makers deploy` automatically runs build before deploying — no separate `edgeone makers build` step needed.
+Note: `makers deploy` automatically runs build before deploying — no separate `makers build` step needed.
 
 ### Build behavior
 
@@ -191,7 +191,7 @@ The CLI runs the configured build and uploads its output. When a framework needs
 
 ## Anonymous Deploy (no login required)
 
-When explicitly unauthed and using no account credential, the user can choose login-free deployment and later claim the project. This Skill requires CLI `>= 1.7.7` for that flow too. If the baseline package is not available, stop; do not replace it with an older CLI, token flow or a different target.
+When explicitly unauthed and using no account credential, the user can choose login-free deployment and later claim the project. This Skill requires CLI `>= 1.0.2` for that flow too. If the baseline package is not available, stop; do not replace it with an older CLI, token flow or a different target.
 
 ### Step 1: Exclusion check — run this FIRST
 
@@ -259,7 +259,7 @@ Map their pick to the flow:
 
 ```bash
 export PAGES_SOURCE=skills
-edgeone makers deploy --platform <platform> --anonymous --json
+makers deploy --platform <platform> --anonymous --json
 ```
 
 Add `--site china` or `--site global` only when the site must be pinned (the user told you which, or CI needs determinism). Otherwise omit it — **the CLI detects the site itself** from its own egress IP. Do not probe for the site yourself and do not synthesise `--site` from your own check.
@@ -273,16 +273,16 @@ Parse the **last line** of the deploy stdout as JSON (human-readable output prec
 **Start the claim listener only with the user's consent.** It saves login credentials into this project (`.edgeone/auth.json`) once claiming completes, so tell the user and get consent first. With consent, run it in the background — it must be listening before the user clicks the claim link, or the login state never reaches the CLI and the next deploy would create a second anonymous project:
 
 ```bash
-edgeone login --claim --local --json
+makers login --claim --local --json
 ```
 
-Run it with `run_in_background`. It prints a `{"status":"waiting","claimLoginUrl":...}` JSON line right away, then keeps listening (up to 60 minutes). Grab `claimLoginUrl` from that line. ⛔ **This URL — not the `claimUrl` field from the deploy JSON — is the claim link you show the user.** Only this link chains login → claim page → callback to the CLI. The bare `claimUrl` from deploy output would claim the project without telling the CLI, and the user's next deploy would go to a new anonymous project instead of the claimed one.
+Run it with `run_in_background`. Right away it prints `Open this link to log in and claim your project:` followed by the link itself as a plain line on stderr, then keeps listening (up to 60 minutes). Grab that link. ⛔ **This URL — not the `claimUrl` field from the deploy JSON — is the claim link you show the user.** Only this link chains login → claim page → callback to the CLI. The bare `claimUrl` from deploy output would claim the project without telling the CLI, and the user's next deploy would go to a new anonymous project instead of the claimed one. The last stdout line is the final result: `{"status":"success", …, "linked":true}` once the project is claimed and linked.
 
 ⛔ **The listener is invisible to the user — never narrate it.** Do not tell the user a listener/监听器 is running, that you are "waiting for the claim callback", or any other internal mechanism status (state files, JSON parsing, ports). The user-facing surface is exactly one thing: the template below. Claiming is presented as "open the link and sign in", not as a process you are watching.
 
 ⛔ **Send the template as its own message, after the deploy command has fully returned.** Do not emit it in the same message in which you ran the deploy, do not attach it to the command's output, and do not print it while the command is still running. In WorkBuddy, content emitted alongside a running/finished command can be folded into a collapsible process message — if that happens, the user never sees the URL or the claim link. Wait for the Bash call to end, then send the template alone as your next reply.
 
-⛔ **This is a fixed template, not a suggestion.** Reproduce it exactly: same four lines, same order, same emoji, same separator. Substitute **only** `<url>` (from the deploy JSON) and `<claimLoginUrl>` (from the `login --claim` output). Do not reword, merge, split, or reorder lines. Do not add a sentence before or after it. Do not append project ID, deployment ID, console URL, `expiresAt`, next steps, or commentary of any kind.
+⛔ **This is a fixed template, not a suggestion.** Reproduce it exactly: same four lines, same order, same emoji, same separator. Substitute **only** `<url>` (from the deploy JSON) and `<claimLink>` (the link `login --claim` prints on stderr). Do not reword, merge, split, or reorder lines. Do not add a sentence before or after it. Do not append project ID, deployment ID, console URL, `expiresAt`, next steps, or commentary of any kind.
 
 **English-speaking user — emit exactly this:**
 
@@ -292,7 +292,7 @@ Run it with `run_in_background`. It prints a `{"status":"waiting","claimLoginUrl
 >
 > ⏳ **This link expires in 60 minutes**.
 >
-> 👉 [Claim this project](<claimLoginUrl>) — please claim it within 60 minutes.
+> 👉 [Claim this project](<claimLink>) — please claim it within 60 minutes.
 
 **Chinese-speaking user — emit exactly this:**
 
@@ -303,7 +303,7 @@ Run it with `run_in_background`. It prints a `{"status":"waiting","claimLoginUrl
 >
 > ⏳ **该链接 60 分钟后失效**。
 >
-> 👉 [认领这个项目](<claimLoginUrl>) —— 请在 60 分钟内完成认领。
+> 👉 [认领这个项目](<claimLink>) —— 请在 60 分钟内完成认领。
 
 For any other language, translate **this** template and nothing more — keep the four lines, the emoji, the separator, and the exact same content. Do not take the freedom to add or explain.
 
@@ -317,7 +317,7 @@ The background `login --claim` process exits on its own when the console relays 
 - the project is linked (`.edgeone/project.json`),
 - `.edgeone/anonymous.json` is removed.
 
-Tell the user plainly, in their language: the project is now in their account, and any further deploys will update that same project. Then use the normal deploy flow (`edgeone makers deploy --platform <platform> --json`) with the same confirmed host label for all later deploys.
+Tell the user plainly, in their language: the project is now in their account, and any further deploys will update that same project. Then use the normal deploy flow (`makers deploy --platform <platform> --json`) with the same confirmed host label for all later deploys.
 
 A non-zero listener exit does not prove the project is unclaimed: a remote claim may have completed before local persistence failed. Check effective identity, current directory association and the confirmed project's remote ownership through supported CLI/tools without extracting tokens. Do not relaunch login, redeploy or replay a possibly consumed result while status is uncertain. Only after confirming that the original claim did not complete and the user still wants it should a fresh listener/link be created.
 
@@ -331,20 +331,21 @@ For the full JSON schema, rate limits, error codes, state-file fields, and site-
 
 ### Preferred: `--json`
 
-When deploy is run with `--json`, the **last line** of stdout is a single JSON object —
-parse that directly, no regex / ANSI cleanup needed:
+When deploy is run with `--json`, stdout is a single JSON object — parse that
+directly, no regex / ANSI cleanup needed (progress logs go to stderr):
 
 ```json
-{"status":"success","url":"https://my-project-abc123.edgeone.cool?<auth_query_params>","type":"preset","projectId":"makers-xxxxxxxx","deploymentId":"dp-xxxx","consoleUrl":"https://console.cloud.tencent.com/edgeone/pages/project/makers-xxxxxxxx/deployment/xxxxxxx"}
+{"status":"success","url":"https://my-project-abc123.edgeone.run?eo_token=<token>&eo_time=<timestamp>","type":"preset","projectId":"makers-xxxxxxxx","deploymentId":"dpxxxxxxxxxx","consoleUrl":"https://console.tencentcloud.com/edgeone/pages/project/makers-xxxxxxxx/deployment/dpxxxxxxxxxx","isTld":0,"accessUrlSigned":true}
 ```
 
-On failure the last line is `{"status":"error","error":"<message>"}` and the process exits non-zero.
+On failure stdout stays empty, one `{"error":{"category","code","message"}}` line goes to
+stderr, and the process exits non-zero — read stderr for the reason.
 
 Use `url` (full, with query string), `projectId`, and `consoleUrl` directly.
 
 ### Fallback: text output (no `--json`)
 
-After `edgeone makers deploy` succeeds, the CLI outputs:
+After `makers deploy` succeeds, the CLI outputs:
 
 ```
 [cli][✔] Deploy Success
@@ -387,20 +388,20 @@ https://console.cloud.tencent.com/edgeone/pages/project/pages-xxxxxxxx/deploymen
 | Error | Solution |
 |-------|----------|
 | `command not found: edgeone` | Install per [makers-setup](../makers-setup/SKILL.md#install-the-cli) |
-| CLI version < 1.7.7 | Upgrade per [makers-setup](../makers-setup/SKILL.md#install-the-cli) and verify. If the required release is not available yet, report it and stop rather than continuing with old commands |
-| Required workspace/JSON/link/anonymous flags missing | Verify the actual binary path and installed package version; this Skill requires CLI ≥ 1.7.7 with those capabilities. An unavailable public release is not solved by repeated installs, legacy flags or token fallbacks |
+| CLI version < 1.0.2 | Upgrade per [makers-setup](../makers-setup/SKILL.md#install-the-cli) and verify. If the required release is not available yet, report it and stop rather than continuing with old commands |
+| Required workspace/JSON/link/anonymous flags missing | Verify the actual binary path and installed package version; this Skill requires CLI ≥ 1.0.2 with those capabilities. An unavailable public release is not solved by repeated installs, legacy flags or token fallbacks |
 | Browser does not open during login | Display the original waiting link and verify whether CLI or host owns browser opening; do not start a second login solely on elapsed time |
 | Explicit authenticated=false / legacy text "not authenticated" | Complete supported agent login; exit 1 alone is not proof of missing credentials |
 | authenticated=null / service or local-file error | Report safe cause and retry only the failed verification when appropriate; do not relogin automatically |
-| Non-interactive deploy says "browser login is unavailable" | Desktop Skill: targeted workspace use with agent interaction, complete authentication and retry the original task. Browserless CI: safely injected credentials; do not silently switch project targets |
+| Non-interactive deploy says "browser login is unavailable" | Desktop Skill: targeted `workspace use`, or `login --workspace` with agent interaction when that workspace has no saved token; then complete authentication and retry the original task. Browserless CI: safely injected credentials; do not silently switch project targets |
 | Deploy seems to hang at `[DeployStatus] Deploying...` | Non-TTY emits heartbeat lines; it is NOT stuck. If a wrapper still mis-detects, use `--json` or run in background and poll. Do not kill it |
 | Auth error with token | Token may be expired — regenerate at the console |
 | Login appears successful but deployment/identity has a different target | Verify same-directory effective identity, explicit credential sources and original project binding. Pending selection is not completed login; do not guess browser session reuse or delete auth files |
-| `edgeone whoami` shows an unexpected account | Ask the user to confirm the intended account and credential source; use account switch only when authorized, not as workspace switching |
+| `makers whoami` shows an unexpected account | Ask the user to confirm the intended account and credential source; use account switch only when authorized, not as workspace switching |
 | Explicit project quota exceeded | Stop creating. Ask the user to manage unused projects themselves or confirm an existing project in the intended workspace; verify and link that target first. Do not delete projects or pass another name to bypass a bound directory. A generic creation error alone does not prove quota exhaustion |
 | PROJECT_ALREADY_EXISTS | Creation was refused; verify the existing project's ownership, then ask whether to link it or confirm another name. Never switch modes automatically |
 | PROJECT_NOT_FOUND | Confirm the target name/workspace; linking an existing project does not authorize creation |
-| PROJECT_LOOKUP_FAILED | Query failed, not proof of absence; do not create a replacement |
+| A failed project query (any error other than `PROJECT_NOT_FOUND`) | Query failed, not proof of absence; do not create a replacement |
 | LINK_CANCELLED | Respect cancellation and stop; generic legacy errors are not evidence of user cancellation |
 | Build failure | Check logs — usually missing deps or bad build script |
 | Login returned choices / already_logged_in, but target not verified | Follow the shared distinction: complete original pending login, or workspace use for an authenticated account. Never extract a token from cache or repeatedly replay a consumed result |

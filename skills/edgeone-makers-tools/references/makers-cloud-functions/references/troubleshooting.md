@@ -16,7 +16,7 @@
 > **Other hosts such as CodeBuddy are unverified and may behave differently** — when you hit a local dev-server
 > verification issue in CodeBuddy, follow the "Diagnosis procedure" below to test with a probe + server-side logs, then decide whether this applies. Do not apply it blindly.
 
-⚠️ When verifying the local service started by `edgeone makers dev` in **WorkBuddy**, **never use the Bash `curl` inside the WorkBuddy sandbox to judge success or failure**.
+⚠️ When verifying the local service started by `makers dev` in **WorkBuddy**, **never use the Bash `curl` inside the WorkBuddy sandbox to judge success or failure**.
 
 ### Symptom (observed in WorkBuddy)
 - Running `curl http://localhost:8088/` in WorkBuddy's Bash tool returns `404` + an HTML fallback page for any path
@@ -57,8 +57,8 @@ This is **unrelated** to project code, static hosting, or the `setLocalData` EPE
 | Issue | Solution |
 |-------|----------|
 | Function not found / 404 | Check file location matches expected route path under `cloud-functions/` |
-| Env vars not available | Run `edgeone makers env pull` and restart dev server |
-| Hot reload not working | Check you're using `edgeone makers dev`, not a custom dev server |
+| Env vars not available | Run `makers env pull` and restart dev server |
+| Hot reload not working | Check you're using `makers dev`, not a custom dev server |
 | Middleware runs on static assets | Add `config.matcher` to limit middleware to specific paths |
 
 ## Edge Functions
@@ -74,11 +74,11 @@ This is **unrelated** to project code, static hosting, or the `setLocalData` EPE
 
 | Issue | Solution |
 |-------|----------|
-| KV returns `undefined` | Run `edgeone makers link` first to connect your project |
+| KV returns `undefined` | Run `makers link` first to connect your project |
 | `ReferenceError: my_kv is not defined` | KV not enabled or namespace not bound — enable KV in the console, create namespace, and bind to project |
 | Accessing `context.env.KV` returns `undefined` | KV is a **global variable**, not on `context.env` — use `my_kv.get(...)` directly |
 | KV `get()` returns a Promise | Missing `await` — always `await` KV operations |
-| KV not working in Cloud Functions | KV is only available in Edge Functions — use an external database for Cloud Functions |
+| KV not working in Cloud Functions | KV is only available in Edge Functions — use EdgeOne Makers PostgreSQL (the `makers-database` Skill) or an external database in Cloud Functions |
 
 ## Cloud Functions — Node.js
 
