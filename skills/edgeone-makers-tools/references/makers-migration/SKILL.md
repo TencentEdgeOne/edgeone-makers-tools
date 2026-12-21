@@ -20,7 +20,7 @@ validate:
   - pattern: "@astrojs/vercel|@sveltejs/adapter-vercel|(?:vercel-edge|vercel_edge)"
     message: "Vercel application review only: Vercel adapter/preset remains: replace it using the framework reference, retaining unrelated options."
   - pattern: "(?:async\\s+)?(?:redirects|rewrites)\\s*(?:\\(|:)"
-    message: "Vercel application review only: Inspect Next.js routing callbacks: migrate supported rules to edgeone.json before removing them."
+    message: "Vercel application review only: Inspect Next.js routing callbacks: preserve them by default, verify the invoked adapter output and preview semantics, and use edgeone.json only for an explicitly justified fallback."
   - pattern: "VercelRequest|VercelResponse|export\\s+(?:const|let)\\s+runtime\\s*=\\s*['\"]edge['\"]"
     message: "Vercel application review only: A Vercel-specific function entry remains: inspect the runtime and convert its handler; framework-native routes stay in place."
   - pattern: "\\b(?:NEXT_PUBLIC_|NUXT_PUBLIC_)?VERCEL_[A-Z0-9_]+\\b"
@@ -87,6 +87,22 @@ confirmation. Once confirmed, continue the same plan across turns without asking
 again for its unchanged scope; present and confirm a revised plan before material
 changes to scope, target, services or behavior. Plan confirmation covers only its
 stated actions and does not replace required credentials or missing target choices.
+
+## User-facing plans and updates
+
+Describe the changes, preserved behavior, limitations, verification and decisions
+the user can act on. Keep adapter names, manifest conversion, generated handler
+formats, CLI capability checks and telemetry mechanics internal by default, including
+in migration reports. Retain these checks; explain their implementation only when
+the user asks or a concrete failure needs that detail. For routing, say: "Keep the
+existing redirects and rewrites, then verify old links and search after migration."
+
+Ask about KV only when storage evidence or unresolved binding information affects
+the selected deployment path or application behavior. No KV import alone proves
+neither use nor absence; it is not a reason for a routine questionnaire. Do not run
+login-free eligibility questions for a confirmed authenticated migration. Group
+necessary storage/target choices in the initial plan; after confirmation, ask again
+only for newly discovered material information, not the same deployment checklist.
 
 Blob data copy is generated for the user to run under the selected policy. Data
 copy, production URL rewrites and domain cutover require their own authorized scope.

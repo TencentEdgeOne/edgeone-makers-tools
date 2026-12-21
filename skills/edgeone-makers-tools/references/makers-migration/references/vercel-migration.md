@@ -67,7 +67,9 @@ acceptance are separate questions.
    mapping, retained/replaced services, env needs, blockers, verification and any
    intended preview deployment. Include known user choices and surface missing
    target/site/project, Blob retain/migrate and Analytics/Speed Insights choices
-   together. Do not silently choose a paid workspace, recreate an existing project
+   together. Follow the shared user-facing guidance: explain behavior and changes,
+   keep adapter/manifest mechanics internal, and ask about KV only when it affects
+   the selected path or required behavior. Do not silently choose a paid workspace, recreate an existing project
    or widen scope. Ask the user to confirm this specific plan and stop here until
    confirmation arrives; do not start local edits while waiting. Continue an already
    confirmed, unchanged plan without another confirmation; confirm material revisions
@@ -77,8 +79,9 @@ acceptance are separate questions.
    config reference; record every non-equivalent/unknown field.
 4. **P3 Framework:** replace the active Vercel adapter/preset and update the
    existing package-manager lockfile. Preserve framework version and business
-   options. Remove Next routing callbacks only after their supported rules are
-   represented and unsupported rules are accounted for.
+   options. Preserve Next routing callbacks by default; inspect the invoked adapter's
+   generated routes and preview behavior. Propose platform fallbacks only for observed
+   compatibility gaps, with ordering and competing definitions accounted for.
 5. **P4 Functions:** move each supported `api/` entry into the matching runtime,
    update relative imports/assets and check for static/framework route conflicts.
 6. **P5 Blob:** follow the approved choice. Generate a read route and direct-upload
@@ -157,7 +160,7 @@ No environment or deployment execution means no verified-preview claim.
 |---|---|
 | Local dev works, preview 404 | Active adapter, stale Vercel output directory, missing build-time function entry |
 | `/api/*` returns HTML | Lost `/api` prefix, unsupported entry export, SPA rewrite or static file collision |
-| Routing silently disappears | Next callbacks still active, conditional rules discarded, invalid capture syntax |
+| Routing silently disappears | Invoked adapter/version, missing manifest rules, conversion warnings, competing platform rules, discarded conditions or invalid captures |
 | Auth callback points to Vercel | `VERCEL_URL` assumptions, absolute URLs, OAuth allowlist requiring user update |
 | Binary Blob reads are corrupted | Use `get({ type: 'arrayBuffer' })`, not text `getWithHeaders` |
 | Blob write works, read fails | Read route, preserved content type, credentials in Cloud Functions, object size |

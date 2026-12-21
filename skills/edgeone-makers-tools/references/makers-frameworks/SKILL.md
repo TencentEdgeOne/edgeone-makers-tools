@@ -30,7 +30,7 @@ validate:
   - pattern: "serverWrapper"
     message: "serverWrapper is the @edgeone/vite 1.x API. Version 2.x discovers the framework entry through the Universal Deploy protocol, so the option is both unnecessary and ignored."
   - pattern: "(?:async\\s+)?(?:redirects|rewrites)\\s*(?:\\(|:)"
-    message: "this platform does not run Next.js redirects or rewrites. Declare them in edgeone.json instead, which is the only place they take effect."
+    message: "Next.js routing review: retain next.config redirects/rewrites when the invoked OpenNext adapter emits them; verify generated routes and preview behavior before considering edgeone.json overrides."
   - pattern: "nitro(?:V2)?Plugin|@tanstack/start-plugin-nitro"
     message: "the EdgeOne TanStack Start adapter cannot be used alongside a Nitro plugin. Drop the Nitro plugin; an official preset is not published yet."
 metadata:

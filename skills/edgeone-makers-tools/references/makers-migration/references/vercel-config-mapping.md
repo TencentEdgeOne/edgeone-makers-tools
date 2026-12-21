@@ -70,10 +70,17 @@ regex groups, multiple wildcards and advanced path-to-regexp syntax need review.
 | `rewrites.beforeFiles/afterFiles/fallback` from Next | Preserve phase semantics or mark non-equivalent; do not flatten blindly |
 | Legacy `routes` with `handle`, `continue`, `check`, regex | Inventory every entry; no bulk copy to `rewrites` |
 
-Next routing callbacks are not run by Makers. Migrate literal supported arrays,
-then remove only the represented callbacks. Dynamic computation/env-based arrays
-require source review and explicit values; retain unresolved behavior as a blocker.
+For Next.js, retain routing callbacks by default: the OpenNext adapter reads the
+built `routes-manifest.json` and emits redirects, headers and phased rewrites into
+the server handler's `config.json`. Inspect the adapter version actually invoked,
+conversion warnings and generated routes before deciding whether a fallback is needed.
+Do not duplicate the same rules in `edgeone.json` or remove callbacks automatically.
+Use platform rules only for an explicitly selected, behaviorally verified fallback;
+account for precedence and remove competing definitions only within that approved plan.
+Dynamic/env-dependent callbacks need the correct build environment and output review.
 Also review `next.config.headers`, `basePath`, locale/domain redirects and proxies.
+A matching config shape does not prove query preservation: compare redirect status,
+path and complete query against Vercel. Treat required mismatches as blockers.
 Built-in Next middleware stays framework-native. Custom header values must satisfy
 target schema, including valid header names and `Cache-Control` directives.
 Preserve CORS, security headers and cache policy. Do not use a SPA rewrite to swallow

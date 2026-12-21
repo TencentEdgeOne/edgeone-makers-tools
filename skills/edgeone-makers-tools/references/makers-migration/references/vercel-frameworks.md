@@ -38,8 +38,10 @@ Remove Vercel-only build/deploy commands after mapping their required behavior.
 Keep `app/api`, `pages/api`, route handlers, middleware, server actions and unrelated
 `next.config` settings in place. `api/` at project root is a separate Vercel function
 surface: inventory it rather than confusing it with `pages/api`.
-Move supported redirects/rewrites and review headers through the config reference.
-Do not automatically flatten conditional/phase-specific rewrites.
+Preserve Next redirects/rewrites/headers by default. The OpenNext adapter converts
+Next's route manifest into handler routes; verify the actually invoked adapter,
+generated config and preview behavior through the config reference before choosing
+any platform fallback. Do not duplicate rules or flatten conditional/phased rewrites.
 
 Do not convert a Vercel Edge page's `runtime = 'edge'` to Node by deletion. Inventory
 edge pages and ISR (`revalidate`, on-demand revalidation, caching assumptions) for
