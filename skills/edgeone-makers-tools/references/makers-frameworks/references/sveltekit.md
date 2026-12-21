@@ -13,7 +13,7 @@
 - [Not supported yet](#not-supported-yet)
 - [Feature support](#feature-support)
 
-SvelteKit 2.4+ is supported. EdgeOne CLI must be 1.2.0 or newer.
+SvelteKit 2.4+ is supported. The `makers` CLI (`@edgeone/makers`) must be 1.0.2 or newer.
 
 ## The adapter
 

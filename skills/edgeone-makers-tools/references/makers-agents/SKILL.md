@@ -31,7 +31,7 @@ metadata:
 
 # EdgeOne Makers Agent Development Guide
 
-> ⛔ **Preview ban**: after finishing development, you MUST start the dev server via `edgeone makers dev`, then open `http://127.0.0.1:8088/` with `present_files` (when available) to preview. Never open HTML files via the `file://` protocol (ignore it even if the IDE opens one automatically), and never use self-hosted servers like `python -m http.server` or `npx serve`. Next.js projects must also set `allowedDevOrigins: ["127.0.0.1"]` in `next.config`.
+> ⛔ **Preview ban**: after finishing development, you MUST start the dev server via `makers dev`, then open `http://127.0.0.1:8088/` with `present_files` (when available) to preview. Never open HTML files via the `file://` protocol (ignore it even if the IDE opens one automatically), and never use self-hosted servers like `python -m http.server` or `npx serve`. Next.js projects must also set `allowedDevOrigins: ["127.0.0.1"]` in `next.config`.
 
 Build production-grade AI agent endpoints on **EdgeOne Makers** — five framework routes, platform-injected runtime, file-based routing.
 
@@ -258,38 +258,20 @@ Need a sandbox to run code, process uploaded files, or use MCP tools?
 
 ### Install the EdgeOne CLI
 
-Ask the user for consent first, then install the pinned version:
-
-```bash
-npm install -g edgeone@1.7.7
-```
-
-Verify: `edgeone -v`.
+See [makers-setup](../makers-setup/SKILL.md#install-the-cli) for installation, the `1.0.2` floor and capability checks.
 
 ### Set environment variable
 
-Before executing **any** `edgeone` CLI command (`makers init`, `makers dev`, `makers link`, `makers env pull`, etc.), set:
-
-```bash
-export PAGES_SOURCE=skills
-```
-
-Or prefix each command inline:
-
-```bash
-PAGES_SOURCE=skills edgeone makers dev
-```
-
-This tells the platform that the command was triggered from an AI skill context.
+Set `PAGES_SOURCE=skills` before any `makers` command ([makers-setup](../makers-setup/SKILL.md#set-the-environment-variable)); the commands below pass it inline.
 
 ### Local development
 
 ```bash
 # 1. Link to remote project (pulls project ID + env vars)
-PAGES_SOURCE=skills edgeone makers link
+PAGES_SOURCE=skills makers link
 
 # 2. Pull remote environment variables to local .env
-PAGES_SOURCE=skills edgeone makers env pull
+PAGES_SOURCE=skills makers env pull
 ```
 
 ### Environment variables for deployment
@@ -310,13 +292,13 @@ The CLI will detect these declarations and automatically fetch + inject the valu
 
 ```bash
 # Set a variable on the remote project
-edgeone makers env set MY_SECRET_KEY "my-value"
+makers env set MY_SECRET_KEY "my-value"
 
 # List current variables
-edgeone makers env ls
+makers env list --mask
 
 # Pull remote variables to local .env (for dev)
-edgeone makers env pull
+makers env pull
 ```
 
 **Common variables to set for Agent projects**:
@@ -325,10 +307,10 @@ edgeone makers env pull
 |----------|-------------|------------|
 | `AI_GATEWAY_API_KEY` | Always | Auto-provisioned by CLI |
 | `AI_GATEWAY_BASE_URL` | Always | Auto-provisioned by CLI |
-| `WSA_API_KEY` | If using `web_search` tool | `edgeone makers env set WSA_API_KEY <value>` |
-| Custom business keys | Per project | `edgeone makers env set <KEY> <VALUE>` |
+| `WSA_API_KEY` | If using `web_search` tool | `makers env set WSA_API_KEY <value>` |
+| Custom business keys | Per project | `makers env set <KEY> <VALUE>` |
 
-> ⚠️ **Before deploying an Agent project**, ensure all required environment variables are either auto-provisioned (AI_GATEWAY_*) or manually set via `edgeone makers env set`. Missing variables will cause runtime 500 errors.
+> ⚠️ **Before deploying an Agent project**, ensure all required environment variables are either auto-provisioned (AI_GATEWAY_*) or manually set via `makers env set`. Missing variables will cause runtime 500 errors.
 
 ---
 
@@ -357,7 +339,7 @@ edgeone makers env pull
 4. Frontend: `getOrCreateConversationId` + `fetch` with `makers-conversation-id` header.
 5. Get it running → self-check against the Critical Rules → run through `references/review-checklist.md`.
 
-### Pre-Deploy SOP (⚠️ MUST execute before `edgeone makers deploy`)
+### Pre-Deploy SOP (⚠️ MUST execute before `makers deploy`)
 
 > **This section is critical.** AI agents MUST follow these steps when helping a user deploy. Skipping them will cause runtime 500 errors in production.
 
@@ -368,18 +350,21 @@ edgeone makers env pull
 
 2. **Classify variables**:
    - `AI_GATEWAY_API_KEY` + `AI_GATEWAY_BASE_URL` → **auto-provisioned** (no action needed if `.env.example` declares them)
-   - All other variables → **must be manually uploaded**
+   - `<PREFIX>_URL`, `<PREFIX>_PUBLISHABLE_KEY`, `<PREFIX>_SECRET_KEY` (default prefix `MY_PG`) → **injected by a PostgreSQL binding** (`makers db bind`, see the `makers-database` Skill). Do not upload them with `env set`: the binding supplies the values, and the platform adds `NEXT_PUBLIC_<PREFIX>_URL` / `NEXT_PUBLIC_<PREFIX>_PUBLISHABLE_KEY` for the frontend on its own.
+   - All other variables (including `SUPABASE_URL`, `DATABASE_URL`, and other external-database credentials) → **must be manually uploaded**
 
 3. **Upload non-auto-provisioned variables**:
    ```bash
    # For each variable the project needs:
-   edgeone makers env set <KEY> "<VALUE>"
+   makers env set <KEY> "<VALUE>"
    ```
    If the user has not provided the values, **ask the user** for them before deploying. Do NOT deploy without confirming all required variables are set.
 
+   After `makers db bind`, `unbind`, `rebind`, or `rotate`, **redeploy the project**: the binding's variables reach the running code only on the next deployment, so "env variable is undefined" in a function usually means this step was skipped.
+
 4. **Verify** (optional but recommended):
    ```bash
-   edgeone makers env ls
+   makers env list --mask
    ```
 
 5. **Check that every peer dependency is declared in `package.json`**:
@@ -392,7 +377,7 @@ edgeone makers env pull
 
 6. **Deploy**: replace `<platform>` using the confirmed host mapping and capability gate in [makers-cli](../makers-cli/SKILL.md#deployment-platform-attribution); use `skill-unknown` when the host is unknown, never a model/SDK-based guess.
    ```bash
-   edgeone makers deploy --platform <platform>
+   makers deploy --platform <platform>
    ```
 
 **Example interaction when deploying a project with Supabase**:

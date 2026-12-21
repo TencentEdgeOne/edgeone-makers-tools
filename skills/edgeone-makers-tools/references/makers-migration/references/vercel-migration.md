@@ -89,21 +89,21 @@ acceptance are separate questions.
    without credentials. A generated script is not a completed data migration.
 7. **P6 Env:** follow the configuration reference to acquire one selected source
    environment securely and automatically configure available values with per-key
-   `edgeone makers env set` using explicit `-e preview` or `-e production`. Verify the
+   `makers env set` using explicit `-e preview` or `-e production`. Verify the
    confirmed target first and respect the plan's overwrite choices. Replace system
    variables explicitly. Report names/scopes/status only; leave unavailable values or
    unsupported secret transport pending. Verify server runtime behavior and public
    build-time values after rebuilding; local `.env` loading is not remote acceptance.
 8. **P7 Verify:** after the CLI version/capability checks, run
-   `PAGES_SOURCE=skills edgeone makers build`. Start
-   `PAGES_SOURCE=skills edgeone makers dev --skip-env-sync --skip-ai-gateway-sync`
+   `PAGES_SOURCE=skills makers build`. Start
+   `PAGES_SOURCE=skills makers dev --skip-env-sync --skip-ai-gateway-sync`
    for a smoke test. The actual CLI may require verified authentication even for
    standalone function previews; if it reports unauthed, follow the shared login
    flow instead of inventing a token or bypassing the gate. Test
    static assets, nested routes, query/capture routing, redirect status, headers,
    representative function methods, errors/auth, and the selected Blob behavior.
    Deploy to the confirmed preview target only after build and blockers are clear:
-   `PAGES_SOURCE=skills edgeone makers deploy --platform <platform> -e preview --skip-ai-gateway-sync --json`.
+   `PAGES_SOURCE=skills makers deploy --platform <platform> -e preview --skip-ai-gateway-sync --json`.
    Replace `<platform>` using the CLI capability's confirmed-host rules; gate the
    flag on actual help. Pass the resolved `--platform` value in every actual deploy
    command, including retries and redeployments: deployment attribution is submitted

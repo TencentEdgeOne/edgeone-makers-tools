@@ -3,15 +3,15 @@
 slug: edgeone-makers-tools
 name: edgeone-makers-tools
 displayName: EdgeOne Makers
-version: 2.4.0
+version: 2.5.0
 license: MIT
 description: >-
   EdgeOne Makers 全栈开发技能包 —— 涵盖 AI Agent 开发（DeepAgents、LangGraph、
   Claude SDK、OpenAI Agents、CrewAI）、云函数（Node.js/Go/Python）、边缘函数、
-  KV 存储、中间件、Vercel 应用迁移及快速部署，帮助 AI 编程助手准确高效地在 EdgeOne 平台上构建和发布应用。
+  KV 存储、PostgreSQL 数据库、中间件、Vercel 应用迁移及快速部署，帮助 AI 编程助手准确高效地在 EdgeOne 平台上构建和发布应用。
 metadata:
   author: edgeone
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # EdgeOne Makers Skills
@@ -27,6 +27,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | Edge Functions (V8 lightweight functions) | skills/edgeone-makers-tools/references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | skills/edgeone-makers-tools/references/makers-cloud-functions/SKILL.md |
 | KV + Blob Storage | skills/edgeone-makers-tools/references/makers-storage/SKILL.md |
+| PostgreSQL (managed relational database — `@edgeone/makers-pg`, GRANT + RLS, SQL migrations) | skills/edgeone-makers-tools/references/makers-database/SKILL.md |
 | Middleware (auth, rewrites, routing) | skills/edgeone-makers-tools/references/makers-middleware/SKILL.md |
 | CLI command reference | skills/edgeone-makers-tools/references/makers-cli/SKILL.md |
 | Project structure / scaffolding | skills/edgeone-makers-tools/references/makers-recipes/SKILL.md |

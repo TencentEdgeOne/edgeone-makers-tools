@@ -17,9 +17,18 @@ const files = [
 
 test('platform selection distinguishes the host from model, SDK and distribution channel', () => {
   const cli = read('makers-cli/SKILL.md');
-  for (const platform of ['skill-workbuddy', 'skill-claude', 'skill-cursor', 'skill-codex', 'skill-codebuddy', 'skill-unknown']) {
+  for (const platform of ['skill-workbuddy', 'skill-claude', 'skill-cursor', 'skill-codex', 'skill-codebuddy', 'skill-doubao', 'skill-unknown']) {
     assert.ok(cli.includes(platform), platform);
   }
+  // Keep in sync with the `platform` description in mcp/makers-mcp/src/tools.ts.
+  for (const platform of ['mcp-workbuddy', 'mcp-doubao', 'mcp-claude-code', 'mcp-codex', 'mcp-cursor', 'mcp-codebuddy']) {
+    assert.ok(cli.includes(`\`${platform}\``), platform);
+  }
+  for (const tool of ['create_project', 'deploy', 'complete_upload']) {
+    assert.ok(cli.includes(`\`${tool}\``), tool);
+  }
+  assert.match(cli, /not interchangeable/);
+  assert.match(cli, /no `platform`/);
   assert.match(cli, /Claude Code/);
   assert.match(cli, /SkillHub.*distribution channel/i);
   assert.match(cli, /Do not infer.*SDK|Do not infer.*model/i);
@@ -30,7 +39,7 @@ test('platform selection distinguishes the host from model, SDK and distribution
 
 test('deploy flags are gated by actual CLI capability without assuming a development build is released', () => {
   const cli = read('makers-cli/SKILL.md');
-  assert.match(cli, /edgeone makers deploy --help/);
+  assert.match(cli, /makers deploy --help/);
   assert.match(cli, /--platform/);
   assert.match(cli, /not.*proof.*--platform/s);
   assert.match(cli, /do not silently drop.*--platform/i);
@@ -43,13 +52,14 @@ test('every standalone deployment shell example carries an explicit platform', (
     const blocks = [...text.matchAll(/```(?:bash|sh|shell)\n([\s\S]*?)```/g)].map((match) => match[1]);
     for (const block of blocks) {
       for (const line of block.split('\n')) {
-        if (/^\s*(?:PAGES_SOURCE=skills\s+)?edgeone\s+(?:makers|pages)\s+deploy(?:\s|$)/.test(line) && !line.includes('--help')) {
+        if (/^\s*(?:PAGES_SOURCE=skills\s+)?(?:edgeone\s+(?:makers|pages)\s+|makers\s+)deploy(?:\s|$)/.test(line) && !line.includes('--help')) {
           assert.match(line, /--platform\s+(?:skill-[a-z-]+|<platform>)/, `${file}: ${line}`);
         }
       }
     }
   }
-  assert.match(read('makers-env-adaption/SKILL.md'), /edgeone makers deploy[^\n]*--platform skill-workbuddy/);
+  assert.match(read('makers-env-adaption/SKILL.md'), /makers deploy[^\n]*--platform skill-workbuddy/);
+  assert.doesNotMatch(read('makers-env-adaption/SKILL.md'), /edgeone makers deploy/);
 });
 
 test('generated guides retain attribution rules and remain host-neutral', () => {

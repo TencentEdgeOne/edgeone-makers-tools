@@ -76,23 +76,21 @@ export function onRequest(context) {
 ## Using npm packages
 
 ```javascript
-// cloud-functions/api/data.js
-import mysql from 'mysql2/promise';
+// cloud-functions/api/notes.js
+import { createClient } from '@edgeone/makers-pg';
 
 export async function onRequestGet(context) {
-  const connection = await mysql.createConnection({
-    host: context.env.DB_HOST,
-    user: context.env.DB_USER,
-    password: context.env.DB_PASSWORD,
-    database: context.env.DB_NAME,
-  });
+  // MY_PG_* are injected by the project's PostgreSQL binding (makers-database Skill)
+  const db = createClient(context.env.MY_PG_URL, context.env.MY_PG_SECRET_KEY);
 
-  const [rows] = await connection.execute('SELECT * FROM users LIMIT 10');
-  await connection.end();
+  const { data, error } = await db.from('notes').select('id, body').limit(10);
+  if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  return Response.json({ users: rows });
+  return Response.json({ notes: data });
 }
 ```
+
+This is EdgeOne Makers PostgreSQL, the platform's managed database: no connection pool and no `postgres://` string, just an HTTPS Data API. Bind the database to the project and redeploy before the variables exist. An external MySQL works the same way through its own driver — `mysql2/promise` with `context.env.DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`.
 
 ⚠️ Install dependencies in project root `package.json` — the platform builds them automatically.
 
@@ -254,8 +252,8 @@ export function onRequestGet(context) {
 ## Local Development
 
 ```bash
-npm install -g edgeone@1.7.7   # Install CLI (ask the user for consent first)
-edgeone makers dev               # Start local dev server on port 8088
+npm install -g @edgeone/makers@1.0.2   # Install CLI
+makers dev               # Start local dev server on port 8088
 ```
 
 ## Limits
@@ -271,6 +269,7 @@ edgeone makers dev               # Start local dev server on port 8088
 
 ## Template Projects
 
+- **PostgreSQL (EdgeOne Makers PostgreSQL)**: [makers-pg-example](https://github.com/TencentEdgeOne/makers-pg-example) | [SDK reference](https://makers.edgeone.link/document/postgresql-sdk-reference)
 - **MySQL connection**: [mysql-template](https://github.com/TencentEdgeOne/mysql-template/) | [Preview](https://mysql-template.edgeone.run)
 - **Express**: [express-template](https://github.com/TencentEdgeOne/express-template/) | [Preview](https://express-template.edgeone.run)
 - **Koa**: [koa-template](https://github.com/TencentEdgeOne/koa-template/) | [Preview](https://koa-template.edgeone.run)

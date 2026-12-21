@@ -123,12 +123,12 @@ After the user confirms the migration plan, acquire the selected source values
 through an authenticated connector or an authorized private local env file. Use a
 proper dotenv parser. Configure available values automatically through the supported
 Makers per-key command rather than defaulting every business variable to manual setup.
-Check `vercel env pull --help` and `edgeone makers env set --help` on the actual
+Check `vercel env pull --help` and `makers env set --help` on the actual
 installed CLIs; require the target-environment option before non-interactive writes.
 
 ```bash
 # Illustrative non-secret value; use the environment selected in the confirmed plan.
-PAGES_SOURCE=skills edgeone makers env set APP_ENV preview -e preview
+PAGES_SOURCE=skills makers env set APP_ENV preview -e preview
 ```
 
 Select one source environment with Vercel's `--environment` and explicitly select
