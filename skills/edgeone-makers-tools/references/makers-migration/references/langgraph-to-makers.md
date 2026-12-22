@@ -168,7 +168,7 @@ Native LangGraph-Python uses the same `StateGraph`/`MemorySaver`/`tool` API. On 
 - Stream via `ctx.utils.stream_sse(gen())`
 - `buildCommand: ""`, `outputDirectory: ""` in `edgeone.json`
 
-See [makers-agents python-frameworks/langgraph.md](../../makers-agents/references/python-frameworks/langgraph.md).
+See [platform index: python-frameworks/langgraph](../SKILL.md#platform-contracts).
 
 ---
 

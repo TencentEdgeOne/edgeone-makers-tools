@@ -1,0 +1,7 @@
+{
+  "nextjs-blob-retain": { "framework": "nextjs", "required": ["blob", "framework-native-api", "next-routing-review", "vercel-system-env", "config-field:crons"], "decision": "Retain framework-server Blob; migrate literal Next routing; report Cron." },
+  "astro-ssr": { "framework": "astro", "required": ["vercel-adapter", "framework-config", "config-field:outputDirectory"], "decision": "Replace the server adapter with @edgeone/astro and use .edgeone." },
+  "sveltekit-ssr": { "framework": "sveltekit", "required": ["vercel-adapter", "config-field:rewrites.[].has"], "decision": "Replace the active adapter; omit output override; never drop has condition." },
+  "nuxt-ssr": { "framework": "nuxt", "required": ["vercel-adapter", "dynamic-vercel-config", "isr-review", "vercel-system-env", "framework-native-api"], "decision": "Remove explicit preset; retain server/api; report dynamic config and ISR review." },
+  "vite-functions-blob": { "framework": "vite-spa", "required": ["blob", "blob-client", "standalone-api:express", "standalone-api:go", "standalone-api:python", "edge-runtime", "platform-helpers", "config-field:unknownFeature"], "decision": "Move standalone routes preserving /api; choose Blob policy; report waitUntil and unknown config." }
+}
