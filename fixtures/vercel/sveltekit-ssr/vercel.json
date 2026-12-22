@@ -1,0 +1,1 @@
+{"outputDirectory":".vercel/output","rewrites":[{"source":"/admin/:path*","destination":"/login","has":[{"type":"cookie","key":"session"}]}]}

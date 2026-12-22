@@ -213,7 +213,16 @@ Non-empty output from either grep means the project uses Blob.
 
 ⛔ **All checks in this flow are silent — never narrate them to the user.** Do not report things like "CLI 版本 x.x（支持匿名部署）", "页面是纯静态、无 Blob/KV 依赖，可直接发布", or any other version/eligibility check result. These are internal reasoning; a non-technical user cannot act on them and should never see them. The only time you speak about a check is when it **changes the outcome** — e.g. the project needs login (below), or the CLI is too old and needs upgrading. Passing checks produce no message at all.
 
-**KV cannot be detected this way — you must ask.** A KV namespace is bound in the console and exposed as a *global variable* whose name the user chose (e.g. `my_kv`), so there is no package import to grep for. There is no `@edgeone/pages-kv` package. Ask the user directly:
+**KV checks are conditional.** Console-bound KV can be exposed through a user-named
+global, so absence of a package import alone does not prove absence of KV. Inspect
+source usage, binding/config metadata and existing user answers. Ask only when
+storage evidence or an unresolved binding could affect the selected login-free
+deployment path or required behavior. A project with no relevant storage signals
+does not need a routine KV confirmation; do not invent a binding or claim it was
+verified absent. This eligibility step does not apply to an already-confirmed
+authenticated deployment. Reuse prior answers and group necessary choices with the
+migration plan or initial deployment decision rather than asking after each step.
+When a material ambiguity remains, ask:
 
 > Does this project use KV storage?
 

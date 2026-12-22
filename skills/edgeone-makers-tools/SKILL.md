@@ -14,6 +14,7 @@ description: >-
   site data (messages, uploads, votes, save-state): PostgreSQL for structured rows,
   Blob for files and blob-shaped data when there is no managed PostgreSQL binding.
   Also trigger on "connect to EdgeOne Makers", "set up Makers MCP", "接入 EdgeOne", "连接 Makers MCP",
+  Vercel application migration ("Vercel to EdgeOne", "从 Vercel 迁移"),
   "deploy to EdgeOne", "上线", "发布", "部署到 EdgeOne". This SKILL is a routing table;
   read only the sub-skill relevant to the current task, never all of them at once.
 metadata:
@@ -36,7 +37,7 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 | Read first in every session: Makers MCP or the CLI, install the CLI, `PAGES_SOURCE`, MCP setup | references/makers-setup/SKILL.md |
 | Web framework support — which adapter, build output, 404, and unsupported features (Next.js, Nuxt, Astro, SvelteKit, React Router, TanStack Start, Vike, Vite, Hugo) | references/makers-frameworks/SKILL.md |
 | AI Agent development (DeepAgents, LangGraph, Claude SDK, OpenAI Agents, CrewAI) | references/makers-agents/SKILL.md |
-| Migrate an existing agent project to EdgeOne Makers | references/makers-migration/SKILL.md |
+| Migrate a Vercel application or existing AI agent project to Makers | references/makers-migration/SKILL.md |
 | Deploy project to EdgeOne | references/makers-deploy/SKILL.md |
 | Edge Functions (V8 lightweight functions) | references/makers-edge-functions/SKILL.md |
 | Cloud Functions (Node.js / Go / Python APIs) | references/makers-cloud-functions/SKILL.md |
