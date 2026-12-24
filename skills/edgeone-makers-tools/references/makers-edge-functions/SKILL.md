@@ -114,7 +114,7 @@ export function onRequest(context) {
 
 ⚠️ **Prerequisites**: You must enable KV Storage in the EdgeOne Makers console, create a namespace, and bind it to your project before using KV. See [../makers-storage/references/kv.md](../makers-storage/references/kv.md) for full setup instructions.
 
-The KV namespace is a **global variable** (name is set when binding in the console) — it is **NOT** on `context.env`.
+The bound **variable name** is a **global variable** in Edge Functions — it is **NOT** on `context.env`. The namespace name is only the isolation unit in the console; code uses the variable name chosen at bind time (for example `my_kv`).
 
 ```javascript
 // edge-functions/api/counter.js
@@ -124,11 +124,11 @@ export async function onRequest(context) {
   // Do NOT use context.env.KV ❌
   
   // Read
-  const count = await my_kv.get('page_views') || '0';
+  const count = await my_kv.get('count') || '0';
   const newCount = parseInt(count) + 1;
 
   // Write
-  await my_kv.put('page_views', String(newCount));
+  await my_kv.put('count', String(newCount));
 
   return new Response(JSON.stringify({ views: newCount }), {
     headers: { 'Content-Type': 'application/json' },
