@@ -27,7 +27,7 @@ EdgeOne Makers provides two storage services. **Choose based on your runtime and
 
 | Storage | Runtime | Data Type | SDK | Use Case |
 |---------|---------|-----------|-----|----------|
-| **KV** | Edge Functions only | Small key-value pairs (≤ 25 MB) | Global variable (no npm) | Counters, config, session tokens, simple CRUD |
+| **KV** | Edge Functions only | Small key-value pairs (≤ 1 MB) | Bound variable name, used as a global (no npm) | Counters, config, session tokens, simple CRUD |
 | **Blob** | Cloud Functions (Makers Functions) | Files & objects (images, docs, uploads) | `@edgeone/pages-blob` (npm) | User uploads, AI-generated content, file management |
 
 ## Decision Tree
