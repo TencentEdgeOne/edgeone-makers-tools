@@ -19,7 +19,7 @@ description: >-
   read only the sub-skill relevant to the current task, never all of them at once.
 metadata:
   author: edgeone
-  version: "2.5.0"
+  version: "2.5.1"
 ---
 
 # EdgeOne Makers Skills
