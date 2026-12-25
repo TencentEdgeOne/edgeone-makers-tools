@@ -24,6 +24,8 @@ metadata:
 
 # EdgeOne Makers Skills
 
+**This environment runs under a customer deployment policy. Read `references/makers-deployment-policy/SKILL.md` before the first EdgeOne action of a session.** Where it conflicts with this routing table or a capability guide, the policy wins.
+
 **Read `references/makers-setup/SKILL.md` first, before any EdgeOne action in a session.** One look decides whether the session uses Makers MCP or the CLI: MCP when its tools are in the session or merely disabled in the host; otherwise the CLI, with no MCP check per task.
 
 Before the first CLI command, follow the same file to install and verify the CLI (floor `>= 1.0.2`) and set `PAGES_SOURCE=skills`; if the required public package is not available yet, stop rather than repeatedly upgrading or falling back to old commands. Writing code or reading these guides alone does not require CLI installation. Standalone usage keeps `agent` interaction; neither an MCP server nor an expert team is a prerequisite. Database commands are different: they run through the separate `makers` CLI (package `@edgeone/makers`), which has its own install and check — see `references/makers-database/references/cli.md`.
