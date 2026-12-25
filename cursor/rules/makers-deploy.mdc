@@ -73,6 +73,15 @@ CLI installation, the `1.0.2` floor and `PAGES_SOURCE=skills` are in [makers-set
 
 ---
 
+## Minimum path for agent / CI sessions
+
+For a straightforward build-and-deploy task where the CLI is already verified in this session:
+1. Write the required project files first — no exploratory version, `whoami`, or directory probes.
+2. Run `makers deploy --platform <label> --json` as soon as the files exist.
+3. Show the **complete** `EDGEONE_DEPLOY_URL` (including `?eo_token=…&eo_time=…`) in the visible reply; never leave the URL only in reasoning or a tool log, and never end without the URL or a clearly stated blocker.
+
+Do not repeat checks already done in the session. The anonymous deploy / claim flow still applies when the CLI reports an anonymous deployment, and the error rules below still apply on failure.
+
 ## Deployment Flow
 
 Run these checks first, then follow the decision table. **Run them silently** — do not narrate versions, login-state probes, or eligibility results to the user (e.g. never say "CLI 版本 x.x（支持匿名部署）" or "纯静态、无依赖、可直接发布"). Speak only when a check changes the outcome (needs upgrade, needs login).

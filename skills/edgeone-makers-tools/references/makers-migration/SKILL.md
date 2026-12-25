@@ -39,6 +39,14 @@ metadata:
 One migration entrypoint with two distinct flows. Read the selected flow and only
 its relevant references; preserve the application's business behavior and services.
 
+**Minimum reference set (token discipline).** For a standard Next.js App Router
+project with framework-native API routes, the Vercel application workflow needs
+only `references/vercel-migration.md`, plus `references/vercel-config-mapping.md`
+when `vercel.json` exists. Do not also load `makers-frameworks`, `makers-cli`,
+`makers-deploy`, or the framework/function/blob deep dives unless the inventory
+surfaces a concrete signal that requires them. A framework-native route handler
+stays in the framework; it is not a Cloud Function to be rewritten.
+
 ## Select the migration flow
 
 | User intent / source | Read | Scope |

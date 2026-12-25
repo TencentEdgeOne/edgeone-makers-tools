@@ -54,3 +54,11 @@ When you need EdgeOne Makers platform development guidance, read the matching Sk
 A full-stack framework that needs a platform adapter previews correctly and deploys
 broken without one, and no gate catches it — so when a request names a framework, read
 `makers-frameworks` before writing the config.
+
+## Agent efficiency (short sessions / limited context)
+
+- Load at most **1–2** capability `SKILL.md` files per task; open a deep reference only when a rule explicitly requires it. The `makers deploy --platform <label> --json` line above is the complete deploy command — do not load `makers-deploy` just to look it up.
+- Write the **minimum required project files first** (API/function files, then assets, `index.html` last). For a simple site or form, 2–3 files are enough. Avoid repeated version, `whoami`, or directory probes once the CLI is known to work; Cloud/Edge Function SDKs are supplied by the platform, so do not run local `npm install` just to write a handler.
+- Batch tool calls where possible: load the needed docs in one call group, write the files in one group, then deploy. Do not interleave probing commands between file writes.
+- As soon as the files are in place, run `makers deploy --platform <label> --json` (see [makers-deploy](references/makers-deploy/SKILL.md)). Show the **complete** `EDGEONE_DEPLOY_URL`, including `?eo_token=…&eo_time=…`, in user-visible text — never only in reasoning or a tool log.
+- Never end a task without either the full URL or a concrete blocker stated plainly. Keep visible replies short and in the user's language; do not narrate silent checks.
