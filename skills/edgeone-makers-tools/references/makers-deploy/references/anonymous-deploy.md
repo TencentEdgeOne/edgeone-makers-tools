@@ -15,7 +15,7 @@ This version of the Skill requires CLI `>= 1.0.2`, including login-free deployme
 - [Rate limits](#rate-limits)
 - [Error reference](#error-reference)
 - [Claim flow](#claim-flow)
-- [Why Agent and storage projects must log in instead](#why-agent-and-storage-projects-must-log-in-instead)
+- [What a login-free deploy cannot deploy or provide](#what-a-login-free-deploy-cannot-deploy-or-provide)
 - [Agent / CI workflow example](#agent--ci-workflow-example)
 
 
@@ -272,17 +272,27 @@ The bare `claimUrl` from the deploy JSON bypasses all of this: the project gets 
 
 ---
 
-## Why Agent and storage projects must log in instead
+## What a login-free deploy cannot deploy or provide
 
-The anonymous deploy path builds with an empty environment: it calls the build with `ENV_STR: "{}"` and **skips both remote environment-variable pull and AI-gateway credential injection**, because those calls require authentication that an anonymous session does not have.
+A login-free deploy has two separate limits, and they are handled differently.
 
-Consequences:
+**1. Anything that runs on SCF makes the deploy fail.** The anonymous upload path supports static assets and Edge Functions only. Cloud Functions (`cloud-functions/`), SSR (framework server output) and AI Agent endpoints (`agents/`) all run on SCF, and a login-free deploy of a project that has them fails outright: there is no partial deployment, and nothing goes live. Edge Functions are deployed normally.
 
-| Project type | Anonymous result |
-|--------------|------------------|
-| Static site / frontend framework | Works correctly. |
-| Project with `agents/` (AI Agent endpoints) | Site loads, but AI conversations fail — no model credentials. |
-| Project importing `@edgeone/pages-blob`, or bound to a KV namespace | Site loads, but storage calls fail — Blob reports `Missing: deployCredential`, and a KV global is undefined because an anonymous project has no namespace binding. |
+| Project type | Login-free result |
+|--------------|-------------------|
+| Static site / frontend framework with a fully static build | Works correctly. |
+| Edge Functions (`edge-functions/`) | Works correctly. |
+| Cloud Functions, SSR, Agent endpoints | The deployment fails. Nothing goes live. |
+
+The user is told this before the deploy runs, and login is recommended. When the user insists on the login-free deploy anyway, run it as requested; when it fails, report the failure plainly and do not retry the same deploy. Detection and wording are in [SKILL.md](../SKILL.md).
+
+**2. The build has an empty environment.** The anonymous deploy path calls the build with `ENV_STR: "{}"` and **skips both remote environment-variable pull and AI-gateway credential injection**, because those calls require authentication that an anonymous session does not have.
+
+| Project type | Login-free result |
+|--------------|-------------------|
+| Project that reads environment variables or AI-gateway credentials | Site loads, but those calls fail. |
+| Project importing `@edgeone/pages-blob` | Site loads, but Blob reports `Missing: deployCredential`. |
+| Project bound to a KV namespace | Site loads, but the KV global is undefined because an anonymous project has no namespace binding. |
 
 A site that loads but breaks on first interaction is worse than an explicit login prompt, so route these project types to login. Detection and wording are in [SKILL.md](../SKILL.md).
 
@@ -295,7 +305,7 @@ A site that loads but breaks on first interaction is worse than an explicit logi
 ```bash
 export PAGES_SOURCE=skills
 
-# 1. Not logged in, and this is a plain frontend project
+# 1. Not logged in, and this is a plain frontend project (no Cloud Functions, SSR or Agent endpoints)
 makers deploy --platform <platform> --anonymous --json
 # → last stdout line is the JSON result
 
