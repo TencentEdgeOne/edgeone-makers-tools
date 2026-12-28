@@ -24,7 +24,7 @@ validate:
     message: "makers whoami does not accept -t. Use safely injected environment credentials and whoami --json: true = authenticated, false = unauthed, null = verification failed; exit 1 alone is not enough."
 metadata:
   author: edgeone
-  version: "2.13.0"
+  version: "2.14.0"
 ---
 
 # EdgeOne Makers Deployment Skill
@@ -193,13 +193,14 @@ The CLI runs the configured build and uploads its output. When a framework needs
 
 When explicitly unauthed and using no account credential, the user can choose login-free deployment and later claim the project. This Skill requires CLI `>= 1.0.2` for that flow too. If the baseline package is not available, stop; do not replace it with an older CLI, token flow or a different target.
 
-### Step 1: Exclusion check — run this FIRST
+A login-free deploy supports static assets and Edge Functions only. A project with anything that runs on SCF (Cloud Functions) — server-side functions, SSR or Agent endpoints — fails the login-free deploy outright; there is no partial success. Separately, the login-free build runs with an empty environment, so it provides no environment variables, AI-gateway credentials or storage bindings. Step 1 finds both kinds of dependency; they are handled differently: for the first, explain the failure to the user and deploy only on their explicit insistence; the second sends the user to login.
 
-Anonymous deploy builds with an empty environment: it skips remote env-var pull and AI-gateway credential injection, because both need authentication. Projects depending on either will deploy successfully but break at runtime.
+### Step 1: Capability check — run this FIRST
 
 ```bash
-# Is this an Agent project?
-ls agents/ 2>/dev/null && echo "AGENT_PROJECT"
+# Does the project have server-side code that runs on SCF?
+ls cloud-functions/ 2>/dev/null
+ls agents/ 2>/dev/null
 
 # Does it use Blob storage? (checks source files and the dependency declaration)
 grep -rEl "@edgeone/pages-blob" \
@@ -209,9 +210,33 @@ grep -rEl "@edgeone/pages-blob" \
 grep -l '"@edgeone/pages-blob"' package.json 2>/dev/null
 ```
 
-Non-empty output from either grep means the project uses Blob.
+Any non-empty output of the two `ls` commands means the project has Cloud Functions or AI Agent endpoints. Non-empty output from either grep means the project uses Blob.
 
-⛔ **All checks in this flow are silent — never narrate them to the user.** Do not report things like "CLI 版本 x.x（支持匿名部署）", "页面是纯静态、无 Blob/KV 依赖，可直接发布", or any other version/eligibility check result. These are internal reasoning; a non-technical user cannot act on them and should never see them. The only time you speak about a check is when it **changes the outcome** — e.g. the project needs login (below), or the CLI is too old and needs upgrading. Passing checks produce no message at all.
+SSR has no directory to look for: decide it from the framework's server output, using the `serverOutput` facts in [makers-frameworks](../../skills/edgeone-makers-tools/references/makers-frameworks/SKILL.md#machine-readable-profiles). Server rendering is the default for Next.js, Nuxt, React Router, SvelteKit, TanStack Start and Vike, and applies to Astro when `output` is `server`. A fully static build does not count (`output: 'export'`, `ssr: false`, full prerender, `nuxt generate`, Astro `output: 'static'`). NestJS is compiled to a Node Cloud Function, so it always counts.
+
+| The project has | On a login-free deploy | What to do |
+|-----------------|------------------------|------------|
+| Cloud Functions (`cloud-functions/`), SSR, Agent endpoints (`agents/`) | **The deployment fails.** Nothing goes live, because these run on SCF and a login-free deploy cannot deploy them. Edge Functions alone do not cause this. | Explain this to the user before deploying and recommend login. Deploy login-free only when the user insists after hearing it. |
+| Environment variables, AI-gateway credentials, Blob, KV | Deployed, but not working: the build has an empty environment, Blob reports `Missing: deployCredential`, a KV global is undefined. | Go to **Login** and say why. Deploy login-free only if the user still wants that after hearing why. |
+
+A project can have both kinds. Explain both, once; the user's decision after that settles the path.
+
+⛔ **All checks in this flow are silent — never narrate them to the user.** Do not report things like "CLI 版本 x.x（支持匿名部署）", "页面是纯静态、无 Blob/KV 依赖，可直接发布", or any other version/eligibility check result. These are internal reasoning; a non-technical user cannot act on them and should never see them. The only time you speak about a check is when it **changes the outcome** — a needed login (below), a needed upgrade, or server-side code that makes a login-free deploy fail. Passing checks produce no message at all.
+
+#### Server-side code: explain that login-free deploy fails, follow the user's decision
+
+Cloud Functions, SSR and Agent endpoints all run on SCF, and a login-free deploy cannot deploy them: the deployment fails, nothing goes live. Edge Functions are deployed normally.
+
+When the project has any of them, tell the user plainly, in the user's language, before running the deploy command. Name what the project has, say that a login-free deployment of it will fail, and recommend logging in. Do not decide for the user: if they still want the login-free deploy, run it exactly as requested.
+
+> This project has server-side features — Cloud Functions, page rendering on the server, or AI Agent endpoints. A login-free deployment cannot publish them, so the deployment will fail and the site will not go live. Logging in and deploying is the way to make it work. If you still want to try without login, tell me and I will run it.
+
+- The user chooses login, or does not answer yet → go to **Login**, or wait. Do not run a login-free deploy that you already know will fail.
+- The user insists on login-free → run Step 3 as requested. When it fails, report the failure in plain language, repeat that login is the way to make this project deploy, and do not retry the same deploy or change the project to force a pass.
+
+#### Credentials and storage bindings: go to login
+
+The login-free build has an empty environment: it skips remote env-var pull and AI-gateway credential injection, because both need authentication. A project that depends on either, on Blob, or on a KV namespace deploys successfully but breaks at runtime.
 
 **KV checks are conditional.** Console-bound KV can be exposed through a user-named
 global, so absence of a package import alone does not prove absence of KV. Inspect
@@ -226,7 +251,7 @@ When a material ambiguity remains, ask:
 
 > Does this project use KV storage?
 
-If either check hits, or the user says the project uses KV, **do not deploy anonymously.** Go to **Login** and tell the user why (note the user-facing wording: "without login", never "anonymous"):
+If either Blob check hits, or the user says the project uses KV, **do not deploy anonymously.** Go to **Login** and tell the user why (note the user-facing wording: "without login", never "anonymous"):
 
 > This project needs environment variables / AI gateway credentials or a storage binding, which a login-free deploy cannot provide. The site would load but those features would fail. Let's log in so it works properly.
 
@@ -240,11 +265,11 @@ If the user acknowledges the limitation and still wants to publish without loggi
 
 - **Explicit login-free intent** — the user says "免登录", "不用登录", "anonymous", or "don't make me sign up"
 
-In this case the 60-minute expiry + claim-later model *is* the right answer, so asking is pure friction. Go straight to Step 3, and present the result with the fixed template in Step 4 (claim link + 60-minute window) — the template already tells the user how to keep it if they change their mind.
+In this case the 60-minute expiry + claim-later model *is* the right answer, so asking is pure friction. Go straight to Step 3, and present the result with the fixed template in Step 4 (claim link + 60-minute window) — the template already tells the user how to keep it if they change their mind. Exception: when Step 1 found server-side code, do not run Step 3 yet. Give the explanation from Step 1 first, because that deploy will fail; run it only when the user insists.
 
 **Everything else — ask.** Do not guess from the task type or environment state that login-free deployment is what the user wants; guessing wrong silently deploys something they wanted to keep.
 
-**How to ask (when asking):** present the choice with the IDE's selection control (e.g. `ask_followup_question`). The option labels deliberately avoid the word "anonymous" — it is jargon and confuses non-technical users. Present these two options **exactly**, in the user's language. Do not paraphrase the labels, do not add caveats to the options themselves, and do not mention "anonymous" to the user at all — when you must name the concept, call it **"login-free deployment" / 「免登录部署」**, never "anonymous deploy / 匿名部署".
+**How to ask (when asking):** present the choice with the IDE's selection control (e.g. `ask_followup_question`). If Step 1 found server-side code, give the explanation from Step 1 in the same message, before the options: a login-free deploy will fail, login is the way to make it work. The option labels deliberately avoid the word "anonymous" — it is jargon and confuses non-technical users. Present these two options **exactly**, in the user's language. Do not paraphrase the labels, do not add caveats to the options themselves, and do not mention "anonymous" to the user at all — when you must name the concept, call it **"login-free deployment" / 「免登录部署」**, never "anonymous deploy / 匿名部署".
 The option text must be placed in the `label` exactly as is; it must not be split into the `description`.
 
 **English-speaking user — present exactly these two options:**
@@ -413,6 +438,7 @@ https://console.cloud.tencent.com/edgeone/pages/project/pages-xxxxxxxx/deploymen
 | A failed project query (any error other than `PROJECT_NOT_FOUND`) | Query failed, not proof of absence; do not create a replacement |
 | LINK_CANCELLED | Respect cancellation and stop; generic legacy errors are not evidence of user cancellation |
 | Build failure | Check logs — usually missing deps or bad build script |
+| Login-free deploy fails on a project with Cloud Functions, SSR or Agent endpoints | Expected: these run on SCF and cannot be deployed without login. Tell the user, recommend login, and do not retry the same login-free deploy or strip the project's server-side code to force a pass |
 | Login returned choices / already_logged_in, but target not verified | Follow the shared distinction: complete original pending login, or workspace use for an authenticated account. Never extract a token from cache or repeatedly replay a consumed result |
 | `makers dev` requires linking or asks to create | Stop the blocked preview, confirm target and creation policy, explicitly link first, then restart dev preserving env. Do not use a name as permission to create or change an existing directory target |
 | `curl` to the deploy URL returns 302 → DingTalk SSO login | Preview gateway requires browser-based `eo_token` validation (JS), which `curl` can't do. Open the full `?eo_token=...&eo_time=...` URL in a real browser — it validates the token and bypasses SSO. Not a code bug. |
