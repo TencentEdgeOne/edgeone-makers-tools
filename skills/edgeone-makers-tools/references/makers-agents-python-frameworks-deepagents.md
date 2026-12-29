@@ -10,7 +10,7 @@
 
 > Use when: long-running tasks with automatic context compression, sub-agent orchestration, middleware.
 > Core pattern: `create_deep_agent()` + `agent.astream()` → SSE.
-> Python runtime — see [makers-agents-platform-python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
+> Python runtime — see [../platform/python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
 
 ---
 

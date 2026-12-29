@@ -6,7 +6,8 @@ description: >-
   preview asset-prefix option, the 404 convention, version floors, and the
   features the platform does not support yet. Read this whenever a request names
   a web framework: Next.js, Nuxt, Astro, React Router, SvelteKit, TanStack Start,
-  Vike, Vite / React / Vue, Hugo, or any other frontend framework.
+  Vike, Vite / React / Vue, Hugo, NestJS (Node Cloud Function), or any other
+  frontend or server-side framework.
 pathPatterns:
   - astro.config.mjs
   - astro.config.js
@@ -29,7 +30,7 @@ validate:
   - pattern: "serverWrapper"
     message: "serverWrapper is the @edgeone/vite 1.x API. Version 2.x discovers the framework entry through the Universal Deploy protocol, so the option is both unnecessary and ignored."
   - pattern: "(?:async\\s+)?(?:redirects|rewrites)\\s*(?:\\(|:)"
-    message: "this platform does not run Next.js redirects or rewrites. Declare them in edgeone.json instead, which is the only place they take effect."
+    message: "Next.js routing review: retain next.config redirects/rewrites when the invoked OpenNext adapter emits them; verify generated routes and preview behavior before considering edgeone.json overrides."
   - pattern: "nitro(?:V2)?Plugin|@tanstack/start-plugin-nitro"
     message: "the EdgeOne TanStack Start adapter cannot be used alongside a Nitro plugin. Drop the Nitro plugin; an official preset is not published yet."
 metadata:
@@ -55,9 +56,9 @@ verify — and differs only in the values below.
 
 ## The adapter is a deploy-time contract, not a preview-time one
 
-`edgeone makers dev` starts **the framework's own dev server** (it reads `devCommand`
+`makers dev` starts **the framework's own dev server** (it reads `devCommand`
 from `edgeone.json`, falling back to the `dev` script in `package.json`). The platform
-adapter takes no part in that. `edgeone makers deploy` is different: it runs the build
+adapter takes no part in that. `makers deploy` is different: it runs the build
 and expects the adapter to have written platform output.
 
 So a project that needs an adapter and does not have one **previews perfectly and
@@ -67,22 +68,28 @@ available in this skill, and it is why the adapter column below comes first.
 Five frameworks need one: Astro, React Router, SvelteKit, TanStack Start, Vike.
 Next.js and Nuxt are supported by the builder directly and need none.
 
+NestJS is a different shape and the exception to the seven slots above: it is
+compiled as a Node Cloud Function, not a frontend bundle, so it has no adapter,
+no asset prefix and no output directory to declare. What it has instead is an
+entry-file contract the builder must recognise — a wrong one serves silent 404s.
+
 ## Read the one document for the framework in the request
 
 | Framework | Read |
 |-----------|------|
-| Astro | [makers-frameworks-astro.md](../skills/edgeone-makers-tools/references/makers-frameworks-astro.md) |
-| React Router v7 | [makers-frameworks-react-router.md](../skills/edgeone-makers-tools/references/makers-frameworks-react-router.md) |
-| SvelteKit | [makers-frameworks-sveltekit.md](../skills/edgeone-makers-tools/references/makers-frameworks-sveltekit.md) |
-| TanStack Start | [makers-frameworks-tanstack-start.md](../skills/edgeone-makers-tools/references/makers-frameworks-tanstack-start.md) |
-| Vike | [makers-frameworks-vike.md](../skills/edgeone-makers-tools/references/makers-frameworks-vike.md) |
-| Next.js | [makers-frameworks-nextjs.md](../skills/edgeone-makers-tools/references/makers-frameworks-nextjs.md) |
-| Nuxt | [makers-frameworks-nuxt.md](../skills/edgeone-makers-tools/references/makers-frameworks-nuxt.md) |
-| Vite / React / Vue single-page app | [makers-frameworks-vite-spa.md](../skills/edgeone-makers-tools/references/makers-frameworks-vite-spa.md) |
-| Hugo and other static site generators | [makers-frameworks-static-generators.md](../skills/edgeone-makers-tools/references/makers-frameworks-static-generators.md) |
-| Anything else (Docusaurus, Angular, Gatsby, Hexo, Qwik, Remix, Solid) | [makers-frameworks-other-frameworks.md](../skills/edgeone-makers-tools/references/makers-frameworks-other-frameworks.md) |
+| Astro | [references/astro.md](../skills/edgeone-makers-tools/references/makers-frameworks-astro.md) |
+| React Router v7 | [references/react-router.md](../skills/edgeone-makers-tools/references/makers-frameworks-react-router.md) |
+| SvelteKit | [references/sveltekit.md](../skills/edgeone-makers-tools/references/makers-frameworks-sveltekit.md) |
+| TanStack Start | [references/tanstack-start.md](../skills/edgeone-makers-tools/references/makers-frameworks-tanstack-start.md) |
+| Vike | [references/vike.md](../skills/edgeone-makers-tools/references/makers-frameworks-vike.md) |
+| Next.js | [references/nextjs.md](../skills/edgeone-makers-tools/references/makers-frameworks-nextjs.md) |
+| Nuxt | [references/nuxt.md](../skills/edgeone-makers-tools/references/makers-frameworks-nuxt.md) |
+| NestJS (Node Cloud Function, `@edgeone/makers` 1.0.2+) | [references/nestjs.md](../skills/edgeone-makers-tools/references/makers-frameworks-nestjs.md) |
+| Vite / React / Vue single-page app | [references/vite-spa.md](../skills/edgeone-makers-tools/references/makers-frameworks-vite-spa.md) |
+| Hugo and other static site generators | [references/static-generators.md](../skills/edgeone-makers-tools/references/makers-frameworks-static-generators.md) |
+| Anything else (Docusaurus, Angular, Gatsby, Hexo, Qwik, Remix, Solid) | [references/other-frameworks.md](../skills/edgeone-makers-tools/references/makers-frameworks-other-frameworks.md) |
 
-Load one. Loading the whole set is 10 documents to answer a question about one framework.
+Load one. Loading the whole set is 11 documents to answer a question about one framework.
 
 ## Custom 404 pages
 
@@ -104,6 +111,10 @@ documents above describe in prose — kept here in one parseable place so the co
 lint and the install warmup do not each carry their own copy.
 
 Keep it in sync with the per-framework documents.
+
+NestJS is deliberately absent: it emits no frontend bundle and needs no adapter,
+so a profile here would make the adapter check demand a package a Nest project
+has nothing to do with. Its contract is documented in `references/nestjs.md`.
 
 - `detect` names the dependencies that prove the framework is in use.
 - `adapter.version` is the range to declare when a host adds the adapter to `package.json`

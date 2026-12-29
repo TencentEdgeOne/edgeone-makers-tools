@@ -11,7 +11,7 @@
 
 > Use when: multi-step agentic flows, sandbox code execution, file processing, session memory.
 > Core pattern: `claude_agent_sdk.query()` + MCP servers + session binding + SSE streaming.
-> Python runtime — see [makers-agents-platform-python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
+> Python runtime — see [../platform/python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
 
 ---
 
@@ -169,7 +169,7 @@ async def resolve_session_binding(ctx) -> dict:
 
 > ⚠️ The Python Claude Agent SDK session mechanism mirrors the Node version. Use `ctx.store` for persistence — do not mix with LangGraph checkpointer.
 >
-> **Transcript lifecycle**: the transcript lives in the runtime SessionStore (`claude_sessions/...`) — not process memory — which is what makes resume survive a restart. Mapping and deletion semantics: see `makers-agents-capabilities-store.md` §7.2 / §7.4.
+> **Transcript lifecycle**: the transcript lives in the runtime SessionStore (`claude_sessions/...`) — not process memory — which is what makes resume survive a restart. Mapping and deletion semantics: see `capabilities/store.md` §7.2 / §7.4.
 
 ### 4. /stop endpoint
 
@@ -221,7 +221,7 @@ async def handler(ctx):
 
 ## See Also
 
-- Node Route B: [makers-agents-node-frameworks-claude-sdk.md](makers-agents-node-frameworks-claude-sdk.md)
-- Python runtime conventions: [makers-agents-platform-python-entry.md](makers-agents-platform-python-entry.md)
-- Store API: [makers-agents-capabilities-store.md](makers-agents-capabilities-store.md)
-- Sandbox: [makers-agents-capabilities-sandbox.md](makers-agents-capabilities-sandbox.md)
+- Node Route B: [../node-frameworks/claude-sdk.md](makers-agents-node-frameworks-claude-sdk.md)
+- Python runtime conventions: [../platform/python-entry.md](makers-agents-platform-python-entry.md)
+- Store API: [../capabilities/store.md](makers-agents-capabilities-store.md)
+- Sandbox: [../capabilities/sandbox.md](makers-agents-capabilities-sandbox.md)

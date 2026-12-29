@@ -11,8 +11,8 @@
 - [404 page](#404-page)
 - [Feature support](#feature-support)
 
-React Router 7 is supported with full-stack deployment. EdgeOne CLI must be 1.2.0 or
-newer. Version 7 is a Vite-based framework, not just the routing library.
+React Router 7 is supported with full-stack deployment. The `makers` CLI
+(`@edgeone/makers`) must be 1.0.2 or newer. Version 7 is a Vite-based framework, not just the routing library.
 
 Not 8. `@edgeone/react-router` peers on `react-router@^7` and `@react-router/dev@^7`, and
 on Vite 5, 6, or 7 — so the current default scaffold, which is version 8 on Vite 8, falls

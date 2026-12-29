@@ -169,7 +169,7 @@ export async function onRequest(context: any) {
   const { request, env, conversation_id: conversationId } = context;
 
   // `messages` and nothing else — the one body a chat UI sends, and the one the
-  // preview probe exercises. See makers-agents-platform-conversation-id.md: a handler that
+  // preview probe exercises. See platform/conversation-id.md: a handler that
   // also accepts a singular `message` has a second branch no client reaches,
   // and a mistake in it ships answering every real request 400.
   const messages: ChatMessage[] = (Array.isArray(request?.body?.messages) ? request.body.messages : [])

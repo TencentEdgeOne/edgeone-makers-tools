@@ -3,7 +3,7 @@
 ## Contents
 
 - [Quick Start](#quick-start)
-- [Blob as your backend (there is no database)](#blob-as-your-backend-there-is-no-database)
+- [Blob as your backend](#blob-as-your-backend)
 - [Consistency Model](#consistency-model)
 - [API Reference](#api-reference)
 - [Examples](#examples)
@@ -24,10 +24,10 @@ EdgeOne Makers Blob is a distributed **object storage** service for Makers Funct
 ### 1. Install SDK
 
 ```bash
-npm install @edgeone/pages-blob@^0.0.14
+npm install @edgeone/pages-blob@^0.0.21
 ```
 
-> ⚠️ Version requirement: ≥ 0.0.14 (older versions have known bugs).
+> ⚠️ Version requirement: ≥ 0.0.21 (older versions have known bugs).
 
 ### 2. Basic Usage
 
@@ -51,9 +51,9 @@ First call to `getStore("my-store")` auto-creates the namespace. No console setu
 
 ---
 
-## Blob as your backend (there is no database)
+## Blob as your backend
 
-This platform has **no managed database**. When a site needs to persist dynamic data — messages, votes, uploads, leaderboards, per-user save state — model it on Blob. **Do not** use `sqlite`/`pg`/`mongodb` or an in-memory array (arrays reset on cold start / redeploy).
+EdgeOne Makers also offers a managed **PostgreSQL** database — see the `makers-database` Skill for data that needs tables, joins, transactions, or per-user row isolation. When the data is files, uploads, or blob-shaped records — messages, votes, leaderboards, per-user save state — model it on Blob instead, with no console setup. **Do not** use `sqlite`/`mongodb` or an in-memory array (arrays reset on cold start / redeploy).
 
 Blob is a **key → value** store. You design a **key naming scheme**; that scheme *is* your schema. Two modeling styles — pick per data shape:
 
@@ -524,7 +524,7 @@ export async function onRequest({ request }) {
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `Cannot find module '@edgeone/pages-blob'` | SDK not installed | Run `npm install @edgeone/pages-blob@^0.0.14` |
+| `Cannot find module '@edgeone/pages-blob'` | SDK not installed | Run `npm install @edgeone/pages-blob@^0.0.21` |
 | `get()` returns stale data / write not visible to the next read | Used default (eventual) consistency | Create the store with `getStore({ name, consistency: "strong" })` so **all** reads are strong |
 | Upload URL returns 403 | Content-Type mismatch or URL expired | Ensure client sends matching Content-Type header; check expiry |
 | Trying to use Blob in Edge Functions | Blob only works in Cloud Functions | Move code to `cloud-functions/` directory |

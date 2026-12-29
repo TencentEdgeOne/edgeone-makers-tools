@@ -141,7 +141,7 @@ const DEFAULT_MODEL = '@makers/hy3-preview';
 
 export async function onRequest(context: any) {
   // `messages` and nothing else — the one body a chat UI sends, and the one the
-  // preview probe exercises. See makers-agents-platform-conversation-id.md: a handler that
+  // preview probe exercises. See platform/conversation-id.md: a handler that
   // also accepts a singular `message` has a second branch no client reaches,
   // and a mistake in it ships answering every real request 400.
   //
@@ -198,6 +198,7 @@ export async function onRequest(context: any) {
           const sse = toSseEvent(event);
           if (sse) yield sseEvent({ type: sse.event, ...sse.data });
         }
+        if (!signal?.aborted) yield 'data: [DONE]\n\n';
       } catch (e) {
         const err = e as Error;
         if (err.name === 'AbortError' || signal?.aborted) return;
@@ -381,7 +382,7 @@ export async function callChat(message: string) {
       'Content-Type': 'application/json',
       'makers-conversation-id': conversationId,        // ⭐ required
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: message }] }),
   });
 }
 
@@ -422,4 +423,4 @@ export async function fetchHistory() {
 | Multi-agent | Sub-agent orchestration | ❌ (single agent) | ⭐ Handoff |
 | Guardrails | N/A | Use `permissionMode` | ⭐ Built-in `input_guardrails` |
 
-See also: `makers-agents-node-frameworks-langgraph.md`, `makers-agents-node-frameworks-deepagents.md`, `makers-agents-python-frameworks-crewai.md`.
+See also: `langgraph.md`, `deepagents.md`, `crewai.md`.

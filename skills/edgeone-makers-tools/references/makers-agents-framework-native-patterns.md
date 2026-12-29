@@ -13,7 +13,7 @@
 > ⚠️ **Purpose**: This document shows the **official native patterns** for each Agent framework (i.e. what they look like *without* EdgeOne Makers injection).
 > **Do NOT copy these patterns into Makers templates** — on Makers, models go through the `context.env` gateway, tools come from `context.tools`, and storage comes from `context.store`.
 > Use this file to: ① understand the native shape of each framework, ② see by contrast what Makers injection saves you, ③ help teammates migrate from native usage to Makers.
-> For the actual Makers patterns you should write, see `makers-agents-node-frameworks-langgraph.md`, `makers-agents-node-frameworks-claude-sdk.md`, and `makers-agents-platform-node-entry.md`.
+> For the actual Makers patterns you should write, see `node-frameworks/langgraph.md`, `node-frameworks/claude-sdk.md`, and `platform/node-entry.md`.
 
 ---
 
@@ -101,7 +101,7 @@ const agent = new Agent({ name: 'Assistant', instructions: '...', tools, model }
 
 > **→ How the Makers version differs**: tools come from `context.tools.all()` (with `agents.framework='openai-agents-sdk'`); session comes from `context.store.openaiSession(conversationId)`, which auto-prepends history; env goes through `context.env` — never read `process.env`.
 >
-> **HITL / `RunState`**: natively a `RunState` is transient in-process — it dies with the process. On Makers, persist the serialized snapshot via `context.store.state` (`state.toString()` / `RunState.fromString`) so a `needsApproval` pause survives a process restart and is approved/rejected from a later request. See `makers-agents-node-frameworks-openai-agents.md` §8.
+> **HITL / `RunState`**: natively a `RunState` is transient in-process — it dies with the process. On Makers, persist the serialized snapshot via `context.store.state` (`state.toString()` / `RunState.fromString`) so a `needsApproval` pause survives a process restart and is approved/rejected from a later request. See `node-frameworks/openai-agents.md` §8.
 
 ---
 
@@ -156,7 +156,7 @@ const agent = createAgent({
 })
 ```
 
-> **→ How the Makers version differs**: see `makers-agents-node-frameworks-langgraph.md`; the model goes through the gateway (`context.env`), tools come from `context.tools.all()` (with `agents.framework='deepagents'` or `'langgraph'`), and memory reuses the LangGraph adapters (direct properties `langgraphCheckpointer` / `langgraphStore`).
+> **→ How the Makers version differs**: see `node-frameworks/langgraph.md`; the model goes through the gateway (`context.env`), tools come from `context.tools.all()` (with `agents.framework='deepagents'` or `'langgraph'`), and memory reuses the LangGraph adapters (direct properties `langgraphCheckpointer` / `langgraphStore`).
 
 ---
 
@@ -174,7 +174,7 @@ const client = new Anthropic()
 //   → execute the tool → append tool_result back into messages → call again, until no more tool_use
 ```
 
-> **→ How the Makers version differs**: see `makers-agents-node-frameworks-claude-sdk.md`; after setting `agents.framework: 'claude-agent-sdk'` in `edgeone.json`, the recommended way to wire tools is `context.tools.toClaudeMcpServer('edgeone', { alwaysLoad: true })` (returns `{name,tools,allowedTools}` — a Claude SDK-specific capability), or feed `context.tools.all()` into `createSdkMcpServer({ name, tools, alwaysLoad: true })`; session comes from `context.store.claudeSessionStore()` (no arguments — ⭐ standalone usage; do not wrap it with langgraph). On updated runtimes, `context.store.claudeSessionBinding(conversationId)` maps **arbitrary** conversation IDs to a stable Claude session UUID so the transcript can resume across process restarts (see `makers-agents-capabilities-store.md` §7.2).
+> **→ How the Makers version differs**: see `node-frameworks/claude-sdk.md`; after setting `agents.framework: 'claude-agent-sdk'` in `edgeone.json`, the recommended way to wire tools is `context.tools.toClaudeMcpServer('edgeone', { alwaysLoad: true })` (returns `{name,tools,allowedTools}` — a Claude SDK-specific capability), or feed `context.tools.all()` into `createSdkMcpServer({ name, tools, alwaysLoad: true })`; session comes from `context.store.claudeSessionStore()` (no arguments — ⭐ standalone usage; do not wrap it with langgraph). On updated runtimes, `context.store.claudeSessionBinding(conversationId)` maps **arbitrary** conversation IDs to a stable Claude session UUID so the transcript can resume across process restarts (see `capabilities/store.md` §7.2).
 
 ---
 

@@ -12,7 +12,7 @@
 - [404 page](#404-page)
 - [Feature support](#feature-support)
 
-TanStack Start 1.132+ is supported. EdgeOne CLI must be 1.2.0 or newer.
+TanStack Start 1.132+ is supported. The `makers` CLI (`@edgeone/makers`) must be 1.0.2 or newer.
 
 ## The adapter
 

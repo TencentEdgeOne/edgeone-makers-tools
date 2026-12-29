@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","outputDirectory":"dist","functions":{"api/echo.js":{"maxDuration":60,"includeFiles":"assets/**"},"api/hello.go":{"maxDuration":60}},"regions":["sin1"],"rewrites":[{"source":"/proxy/:path*","destination":"/api/:path*"}],"unknownFeature":{"enabled":true}}

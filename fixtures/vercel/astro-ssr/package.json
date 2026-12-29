@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"astro build","dev":"astro dev"},"dependencies":{"astro":"5.13.0","@astrojs/vercel":"8.1.4"}}

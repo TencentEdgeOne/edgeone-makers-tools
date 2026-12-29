@@ -51,7 +51,7 @@ npm install @anthropic-ai/claude-agent-sdk@^0.3.266 zod@^4.3.6
 ## Core Pattern Walkthrough
 
 ### 1. Gateway env mapping (from `_model.ts`)
-See `resolveModelName` + `collectGatewayEnv` in [`makers-agents-platform-node-entry.md`](makers-agents-platform-node-entry.md) §3. Key points:
+See `resolveModelName` + `collectGatewayEnv` in [`node-entry.md`](makers-agents-platform-node-entry.md) §3. Key points:
 - Map `AI_GATEWAY_*` to the `ANTHROPIC_*` variables the SDK expects
 - Return a `Record` and inject it via `query()`'s `options.env`. **Do not read `process.env`** — agent endpoints disable `process.env`; always go through `context.env`.
 - ⚠️ **Must include writable config directories** — the Claude CLI subprocess requires a writable `~/.claude` and temp directory. In the EdgeOne Makers serverless runtime, HOME is typically not writable — the SDK silently exits with zero output if it cannot initialise its config directory.
@@ -107,16 +107,13 @@ async function resolveClaudeSessionBinding(
 }
 ```
 
-**Legacy fallback** (runtimes without `claudeSessionBinding`): hash/normalise the conversation ID into a UUID — UUIDs reuse directly; arbitrary IDs cannot be bound.
+**Legacy fallback** (runtimes without `claudeSessionBinding`): only valid UUID conversation IDs can be reused. Other IDs disable session resume; do not coerce them into a shared UUID.
 
 ```typescript
-/** Normalise an arbitrary conversationId into a valid UUID */
 function normalizeUuid(id: string): string | null {
   if (!id) return null;
   const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (uuidRe.test(id)) return id.toLowerCase();
-  const hex = id.replace(/[^0-9a-f]/gi, '').padEnd(32, '0').slice(0, 32);
-  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;
+  return uuidRe.test(id) ? id.toLowerCase() : null;
 }
 
 async function resolveLegacySessionBinding(
@@ -135,9 +132,9 @@ async function resolveLegacySessionBinding(
 ```
 > **Principle**: take `conversation_id` from `context.conversation_id`, falling back to the `makers-conversation-id` header.
 >
-> **Important**: Claude SDK has its own session/`resume`/`fork` mechanism via `context.store.claudeSessionStore()` (no-arg — unique to the Claude SDK). **Do not mix this with a langgraph checkpointer** — the two state models are incompatible. See [`makers-agents-node-frameworks-langgraph.md`](makers-agents-node-frameworks-langgraph.md) for the langgraph-style alternative.
+> **Important**: Claude SDK has its own session/`resume`/`fork` mechanism via `context.store.claudeSessionStore()` (no-arg — unique to the Claude SDK). **Do not mix this with a langgraph checkpointer** — the two state models are incompatible. See [`langgraph.md`](makers-agents-node-frameworks-langgraph.md) for the langgraph-style alternative.
 >
-> **Transcript lifecycle**: the transcript lives in the runtime SessionStore (`claude_sessions/...`) — not process memory — which is what makes resume survive a restart. Mapping and deletion semantics: see `makers-agents-capabilities-store.md` §7.2 / §7.4.
+> **Transcript lifecycle**: the transcript lives in the runtime SessionStore (`claude_sessions/...`) — not process memory — which is what makes resume survive a restart. Mapping and deletion semantics: see `capabilities/store.md` §7.2 / §7.4.
 
 ### 4. Sandbox readiness probe + file upload (with cold-start retry)
 ```typescript
@@ -165,7 +162,7 @@ if (sandbox) {
 // - All strategies fail → degrade to inline-text mode
 ```
 
-See [`makers-agents-capabilities-sandbox.md`](makers-agents-capabilities-sandbox.md) for the full upload strategy reference.
+See [`sandbox.md`](makers-agents-capabilities-sandbox.md) for the full upload strategy reference.
 
 ### 5. File cache (working around the ephemeral sandbox)
 ```typescript
@@ -240,7 +237,7 @@ export async function onRequest(context: any) {
   const ctxEnv = context.env ?? {};
   const body = context.request.body ?? {};
   // `messages` and nothing else — the one body a chat UI sends, and the one the
-  // preview probe exercises. See makers-agents-platform-conversation-id.md: a handler that
+  // preview probe exercises. See platform/conversation-id.md: a handler that
   // also accepts a singular `message` has a second branch no client reaches,
   // and a mistake in it ships answering every real request 400.
   //
@@ -269,7 +266,8 @@ export async function onRequest(context: any) {
   const edgeoneMcpServer = createSdkMcpServer(edgeoneBundle);
 
   async function* run(sig?: AbortSignal): AsyncGenerator<string> {
-    const sessionBinding = await resolveClaudeSessionBinding(store, conversationId, process.cwd());
+    const sessionStore = typeof store?.claudeSessionStore === 'function' ? store.claudeSessionStore() : undefined;
+    const sessionBinding = await resolveClaudeSessionBinding(store, sessionStore, conversationId, process.cwd());
 
     const stream = query({
       prompt: message,
@@ -286,6 +284,7 @@ export async function onRequest(context: any) {
           'custom-tools': customMcpServer,
         },
         allowedTools: edgeoneBundle.allowedTools,
+        sessionStore,
         ...sessionBinding,
         abortController: sig ? { signal: sig } as any : undefined,
       },
@@ -330,7 +329,7 @@ if (!sandboxWorking && uploadedFiles.length > 0) {
 ```
 > **Principle**: the sandbox is best-effort. Text files can degrade to inline content; for binaries that can't degrade, tell the model explicitly that they were skipped.
 
-> Beyond `sandbox.runCode(...)` (top-level) and `sandbox.commands.run(...)`, the Claude SDK route can also use `screenshot({ fullPage: true })`, `context.tools.files()`, and `context.tools.browser()` — see [`makers-agents-capabilities-sandbox.md`](makers-agents-capabilities-sandbox.md).
+> Beyond `sandbox.runCode(...)` (top-level) and `sandbox.commands.run(...)`, the Claude SDK route can also use `screenshot({ fullPage: true })`, `context.tools.files()`, and `context.tools.browser()` — see [`sandbox.md`](makers-agents-capabilities-sandbox.md).
 
 ---
 
@@ -350,7 +349,7 @@ if (!sandboxWorking && uploadedFiles.length > 0) {
 - [ ] System prompt explicitly forbids the AI from fabricating files on `FileNotFoundError`
 - [ ] ⭐ Frontend includes `makers-conversation-id` header on `/chat`; **omits** the header on `/stop` (uses body)
 
-See [`makers-agents-review-checklist.md`](makers-agents-review-checklist.md) for the cross-route checklist.
+See [`review-checklist.md`](makers-agents-review-checklist.md) for the cross-route checklist.
 
 ---
 
@@ -368,7 +367,7 @@ const chatResp = await fetch('/chat', {
     'makers-conversation-id': conversationId,         // ⭐ required
   },
   body: JSON.stringify({
-    message: userInput,
+    messages: [{ role: 'user', content: userInput }],
     files: uploadedFiles,    // [{ name, base64 }]
   }),
 });
@@ -388,9 +387,9 @@ async function stopAgent() {
 ## See Also
 
 
-- Route C (OpenAI Agents): [`makers-agents-node-frameworks-openai-agents.md`](makers-agents-node-frameworks-openai-agents.md)
-- Route D (LangGraph + DeepAgents): [`makers-agents-node-frameworks-langgraph.md`](makers-agents-node-frameworks-langgraph.md)
-- Route E (CrewAI): [`makers-agents-python-frameworks-crewai.md`](makers-agents-python-frameworks-crewai.md)
-- Platform conventions: [`makers-agents-platform-node-entry.md`](makers-agents-platform-node-entry.md)
-- Sandbox & tools reference: [`makers-agents-capabilities-sandbox.md`](makers-agents-capabilities-sandbox.md)
-- Review checklist: [`makers-agents-review-checklist.md`](makers-agents-review-checklist.md)
+- Route C (OpenAI Agents): [`openai-agents.md`](makers-agents-node-frameworks-openai-agents.md)
+- Route D (LangGraph + DeepAgents): [`langgraph.md`](makers-agents-node-frameworks-langgraph.md)
+- Route E (CrewAI): [`crewai.md`](makers-agents-python-frameworks-crewai.md)
+- Platform conventions: [`node-entry.md`](makers-agents-platform-node-entry.md)
+- Sandbox & tools reference: [`sandbox.md`](makers-agents-capabilities-sandbox.md)
+- Review checklist: [`review-checklist.md`](makers-agents-review-checklist.md)

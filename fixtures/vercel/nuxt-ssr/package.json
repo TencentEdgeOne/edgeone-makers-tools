@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"nuxt build","dev":"nuxt dev"},"dependencies":{"nuxt":"3.18.0"}}

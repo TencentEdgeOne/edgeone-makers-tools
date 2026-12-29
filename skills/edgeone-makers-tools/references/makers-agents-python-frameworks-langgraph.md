@@ -12,7 +12,7 @@
 
 > Use when: fine-grained graph orchestration, custom node/edge control, human-in-the-loop (interrupt/resume), persistent thread state.
 > Core pattern: `StateGraph` + `compile(checkpointer=..., store=...)` + `graph.astream()` → SSE.
-> Python runtime — see [makers-agents-platform-python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
+> Python runtime — see [../platform/python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
 
 ---
 

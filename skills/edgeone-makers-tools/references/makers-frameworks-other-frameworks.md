@@ -48,7 +48,7 @@ happened rather than asking the user to pick a different framework.
 - Output directory: `build/client`
 - Adapter: Remix v2 needs a server adapter for SSR. Prefer migrating to React Router v7,
   which has a first-party platform adapter — see
-  [makers-frameworks-react-router.md](makers-frameworks-react-router.md).
+  [react-router.md](makers-frameworks-react-router.md).
 - 404: a splat route `app/routes/$.tsx`
 
 ### Solid Start
@@ -70,7 +70,7 @@ happened rather than asking the user to pick a different framework.
 ### Preact / Lit / Alpine
 
 Vite single-page apps in every practical respect — see
-[makers-frameworks-vite-spa.md](makers-frameworks-vite-spa.md), including the catch-all rewrite that client-side
+[vite-spa.md](makers-frameworks-vite-spa.md), including the catch-all rewrite that client-side
 routing requires.
 
 ## When something genuinely does not work

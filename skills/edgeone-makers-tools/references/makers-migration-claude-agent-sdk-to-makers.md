@@ -62,7 +62,7 @@ app.listen(3000);
 import { query, createSdkMcpServer, getSessionInfo } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { createSSEResponse, sseEvent } from '../_shared';
-import { resolveModelName, collectGatewayEnv } from '../_model';  // see makers-agents-platform-node-entry.md §3
+import { resolveModelName, collectGatewayEnv } from '../_model';  // see platform/node-entry.md §3
 
 const sseQueue: string[] = [];   // side channel for custom-tool events
 
@@ -153,7 +153,7 @@ export async function onRequest(context: any) {
 2. **Writable config/temp dirs** — the SDK subprocess needs writable `~/.claude` and temp; set `CLAUDE_CONFIG_DIR='/tmp/claude-agent-sdk'` and `CLAUDE_CODE_TMPDIR='/tmp'` in `options.env`.
 3. **No `process.env`** — agent endpoints disable `process.env`; always use `context.env`.
 4. **Tools** — `context.tools.toClaudeMcpServer('edgeone', { alwaysLoad: true })` returns `{ name, tools, allowedTools }`; pass the created server as `edgeone` and set `allowedTools`.
-5. **Sandbox** — if you use `context.sandbox`, its `/tmp` is per-request and easily lost; keep a process-level file cache and re-upload every request. See [makers-agents makers-agents-capabilities-sandbox.md](makers-agents-capabilities-sandbox.md).
+5. **Sandbox** — if you use `context.sandbox`, its `/tmp` is per-request and easily lost; keep a process-level file cache and re-upload every request. See [platform index: capabilities/sandbox](makers-migration.md#platform-contracts).
 
 ---
 
@@ -169,7 +169,7 @@ Native `claude_agent_sdk` (Python) uses `query()` / `ClaudeAgentOptions`. On Mak
 - Stream via `ctx.utils.stream_sse(gen())`
 - `buildCommand: ""`, `outputDirectory: ""`
 
-See [makers-agents makers-agents-python-frameworks-claude-sdk.md](makers-agents-python-frameworks-claude-sdk.md).
+See [platform index: python-frameworks/claude-sdk](makers-migration.md#platform-contracts).
 
 ---
 

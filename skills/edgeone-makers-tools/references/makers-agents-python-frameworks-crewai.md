@@ -603,10 +603,10 @@ await fetch('/email/stop', {
 8. **`requirements.txt` not pinned, or grossly diverging from the bundled platform versions** → dependency conflicts and failed deployment
 
 See also:
-- Route B (Claude Agent SDK): `makers-agents-node-frameworks-claude-sdk.md`
-- Route C (OpenAI Agents SDK): `makers-agents-node-frameworks-openai-agents.md`
-- Route D (LangGraph + DeepAgents): `makers-agents-node-frameworks-langgraph.md`
-- Platform conventions: `makers-agents-platform-node-entry.md`
-- Sandbox & tools: `makers-agents-capabilities-sandbox.md`
-- Memory store: `makers-agents-capabilities-store.md`
-- Review checklist: `makers-agents-review-checklist.md`
+- Route B (Claude Agent SDK): `../node-frameworks/claude-sdk.md`
+- Route C (OpenAI Agents SDK): `../node-frameworks/openai-agents.md`
+- Route D (LangGraph + DeepAgents): `../node-frameworks/langgraph.md`
+- Platform conventions: `../platform/node-entry.md`
+- Sandbox & tools: `../capabilities/sandbox.md`
+- Memory store: `../capabilities/store.md`
+- Review checklist: `review-checklist.md`

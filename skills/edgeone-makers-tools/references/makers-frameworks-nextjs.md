@@ -96,17 +96,20 @@ export async function generateStaticParams() {
 
 `app/not-found.tsx` in the App Router, `pages/404.tsx` in the Pages Router.
 
-## Not supported
+## Redirects, rewrites and headers
 
-- **`redirects` and `rewrites` in `next.config.js` do not run.** The platform does not
-  read them. Declare both in `edgeone.json`, which is the only place they take effect.
+The OpenNext adapter reads Next's build-time `routes-manifest.json` and converts
+user redirects, headers and beforeFiles/afterFiles/fallback rewrites into the
+server handler's `config.json`. Keep these definitions in `next.config.js/mjs/ts`
+by default; do not duplicate or remove them just because they are routing callbacks.
 
-```json
-{
-  "redirects": [{ "source": "/old", "destination": "/new", "statusCode": 301 }],
-  "rewrites": [{ "source": "/api/proxy/:path*", "destination": "/api/:path*" }]
-}
-```
+Inspect the version actually invoked by the Makers builder and its generated
+routes. Source support does not prove a deployed CLI uses the same adapter version.
+Check conversion warnings and test deployed status, destination, query strings,
+conditions and rewrite ordering. Static export follows a separate build path.
+If required rules are absent or non-equivalent, resolve that compatibility gap;
+use `edgeone.json` only for a verified, explicitly selected fallback and account
+for competing rules and ordering. Next middleware remains supported separately.
 
 ## Feature support
 
@@ -122,4 +125,4 @@ export async function generateStaticParams() {
 | Server actions | yes |
 | Middleware | yes |
 | Image optimization | yes |
-| `next.config` redirects / rewrites | no — use `edgeone.json` |
+| `next.config` redirects / rewrites | OpenNext manifest conversion; verify invoked version and deployed semantics |

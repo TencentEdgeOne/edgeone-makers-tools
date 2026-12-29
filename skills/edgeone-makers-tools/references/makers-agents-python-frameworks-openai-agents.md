@@ -11,7 +11,7 @@
 
 > Use when: multi-agent collaboration (`handoff`), `guardrails`, or scenarios that need `Session` to auto-prepend history.
 > Core pattern: `Agent` + `Runner.run()` streaming + session + event-to-SSE mapping.
-> Python runtime — see [makers-agents-platform-python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
+> Python runtime — see [../platform/python-entry.md](makers-agents-platform-python-entry.md) for entry signature, ctx object, and SSE conventions.
 
 ---
 
@@ -268,6 +268,6 @@ async def handler(ctx):
 
 ## See Also
 
-- Node Route C: [makers-agents-node-frameworks-openai-agents.md](makers-agents-node-frameworks-openai-agents.md)
-- Python runtime conventions: [makers-agents-platform-python-entry.md](makers-agents-platform-python-entry.md)
-- Store API: [makers-agents-capabilities-store.md](makers-agents-capabilities-store.md)
+- Node Route C: [../node-frameworks/openai-agents.md](makers-agents-node-frameworks-openai-agents.md)
+- Python runtime conventions: [../platform/python-entry.md](makers-agents-platform-python-entry.md)
+- Store API: [../capabilities/store.md](makers-agents-capabilities-store.md)
