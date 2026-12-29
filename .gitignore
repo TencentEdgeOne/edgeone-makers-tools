@@ -29,3 +29,6 @@ edgeone-makers-tools-clean/
 .env
 .edgeone/*
 .tef_dist/*
+
+# OMX agent harness state
+.omx/
